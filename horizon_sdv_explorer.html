@@ -1,0 +1,3296 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HORIZON SDV EXPLORER — Learn How Cloud-Native SDV CI/CD Works</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS — PROTOCOL EXPLORER ENGINEERING BLUEPRINT AESTHETIC
+       Light Mode (Default) + Deep Blueprint Navy Dark Mode
+       ========================================================================= */
+    :root {
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+      /* Light Mode (Default) */
+      --bg-stage: #ffffff;
+      --bg-chrome: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-hover: #eff6ff;
+      --bg-active-row: #eff6ff;
+      --bg-callout: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --grid-dot: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --cobalt: #1d4ed8;
+      --cobalt-bright: #2563eb;
+      --cobalt-soft: #dbeafe;
+      --cobalt-border: #93c5fd;
+
+      --emerald: #059669;
+      --emerald-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --purple: #7c3aed;
+      --purple-soft: #ede9fe;
+
+      /* Isometric SVG Tokens (Light) */
+      --iso-stroke: #1d4ed8;
+      --iso-stroke-muted: #64748b;
+      --iso-top: #eff6ff;
+      --iso-left: #dbeafe;
+      --iso-right: #bfdbfe;
+      --iso-wire: #94a3b8;
+      --iso-shadow: rgba(15, 23, 42, 0.08);
+      --iso-label: #0f172a;
+      --iso-sub: #64748b;
+    }
+
+    [data-theme="dark"] {
+      --bg-stage: #090f1d;
+      --bg-chrome: #0f172a;
+      --bg-card: #111c33;
+      --bg-subtle: #16223a;
+      --bg-hover: rgba(56, 189, 248, 0.1);
+      --bg-active-row: rgba(56, 189, 248, 0.14);
+      --bg-callout: #0b1324;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --grid-dot: #1e293b;
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --cobalt: #38bdf8;
+      --cobalt-bright: #60a5fa;
+      --cobalt-soft: rgba(56, 189, 248, 0.16);
+      --cobalt-border: rgba(56, 189, 248, 0.45);
+
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.16);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.16);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.18);
+
+      /* Isometric SVG Tokens (Dark) */
+      --iso-stroke: #38bdf8;
+      --iso-stroke-muted: #64748b;
+      --iso-top: #162645;
+      --iso-left: #101d36;
+      --iso-right: #0b1529;
+      --iso-wire: #334155;
+      --iso-shadow: rgba(0, 0, 0, 0.45);
+      --iso-label: #f1f5f9;
+      --iso-sub: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      background: var(--bg-stage);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 99px; }
+
+    /* =========================================================================
+       FIXED 100VH APP SHELL
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    /* TOP HEADER BAR (58px) */
+    .topbar {
+      height: 58px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+    }
+
+    .topbar-brand {
+      width: 290px;
+      flex-shrink: 0;
+      height: 100%;
+      padding: 0 14px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .brand-text-wrap { min-width: 0; }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+
+    .topbar-main {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .now-learning-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .now-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--cobalt-soft);
+      color: var(--cobalt);
+      border: 1px solid var(--cobalt-border);
+      white-space: nowrap;
+    }
+
+    .now-meta { min-width: 0; }
+
+    .now-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .now-sub {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+    }
+
+    /* 7-LAYER SDV INDICATOR */
+    .layer-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      height: 36px;
+    }
+
+    .strip-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .layer-boxes {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .layer-box {
+      width: 21px;
+      height: 21px;
+      border-radius: 3px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .layer-box:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+
+    .layer-box.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .layer-box.active {
+      color: #090f1d;
+    }
+
+    .layer-name-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      min-width: 88px;
+      white-space: nowrap;
+    }
+
+    /* LEARNING PROGRESS */
+    .progress-block {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 155px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+    }
+
+    .progress-pct {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--cobalt);
+    }
+
+    .progress-bar-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--cobalt);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    .progress-sub {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* TOPBAR RIGHT ACTIONS */
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+
+    .hdr-btn:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+      background: var(--bg-hover);
+    }
+
+    .mobile-menu-btn { display: none; }
+
+    /* =========================================================================
+       3-PANE BODY WORKSPACE
+       ========================================================================= */
+    .workspace-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* LEFT SIDEBAR (290px) */
+    .sidebar {
+      width: 290px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .sidebar-top {
+      padding: 12px 12px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-heading {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .sidebar-search {
+      width: 100%;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .sidebar-search:focus { border-color: var(--cobalt); }
+
+    .cat-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .cat-tab {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 4px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .cat-tab:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+
+    .cat-tab.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .cat-tab.active { color: #090f1d; }
+
+    .module-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+    }
+
+    .mod-accordion {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      transition: all 0.14s;
+    }
+
+    .mod-accordion.active {
+      background: var(--bg-card);
+      border-color: var(--cobalt-border);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    .mod-row-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .mod-row-btn:hover { background: var(--bg-hover); }
+    .mod-accordion.active .mod-row-btn:hover { background: transparent; }
+
+    .status-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+    }
+
+    .status-dot.active-dot {
+      border-color: var(--cobalt);
+      background: var(--cobalt-soft);
+    }
+
+    .status-dot.active-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cobalt);
+    }
+
+    .status-dot.done-dot {
+      border-color: var(--emerald);
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .mod-row-text { flex: 1; min-width: 0; }
+
+    .mod-code {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .mod-accordion.active .mod-code { color: var(--cobalt); }
+
+    .mod-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .mod-chevron {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .step-sublist {
+      padding: 2px 8px 8px 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .step-row-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 6px 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      text-align: left;
+      cursor: pointer;
+      border-radius: 5px;
+      margin-top: 2px;
+      transition: background 0.12s;
+    }
+
+    .step-row-btn:hover { background: var(--bg-hover); }
+    .step-row-btn.active { background: var(--bg-active-row); }
+
+    .step-num-circle {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-row-btn.active .step-num-circle {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .step-row-btn.active .step-num-circle { color: #090f1d; }
+
+    .step-row-btn.visited:not(.active) .step-num-circle {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .step-row-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: block;
+      line-height: 1.25;
+    }
+
+    .step-row-btn.active .step-row-title { color: var(--cobalt); }
+
+    .step-row-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      display: block;
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    /* =========================================================================
+       CENTER WORKSPACE (Top Main Stage ~68% + Bottom Pipeline Flow ~32%)
+       ========================================================================= */
+    .center-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    /* TOP MAIN STAGE */
+    .main-stage {
+      flex: 68;
+      min-height: 0;
+      position: relative;
+      background-color: var(--bg-stage);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .view-switcher {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      z-index: 10;
+      display: inline-flex;
+      background: var(--bg-chrome);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 2px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .view-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 5px 10px;
+      border-radius: 3px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .view-btn.active {
+      background: var(--cobalt);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .view-btn.active { color: #090f1d; }
+
+    .kbd-legend {
+      position: absolute;
+      top: 14px;
+      right: 16px;
+      z-index: 10;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      background: var(--bg-chrome);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    .stage-canvas-wrap {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 44px 18px 14px;
+      overflow: auto;
+    }
+
+    .blueprint-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 960px;
+      max-height: 440px;
+      display: block;
+    }
+
+    /* SVG Blueprint Styling */
+    .wire-base {
+      stroke: var(--iso-wire);
+      stroke-width: 1.75;
+      stroke-dasharray: 5 4;
+      fill: none;
+    }
+
+    .wire-active {
+      stroke: var(--cobalt);
+      stroke-width: 2.8;
+      stroke-dasharray: 7 4;
+      fill: none;
+      animation: wireFlow 0.8s linear infinite;
+    }
+
+    @keyframes wireFlow {
+      to { stroke-dashoffset: -22; }
+    }
+
+    .iso-node { transition: opacity 0.2s; }
+    .iso-node.dimmed { opacity: 0.52; }
+
+    .iso-halo {
+      fill: var(--cobalt-soft);
+      stroke: var(--cobalt);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 3;
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .iso-node.highlighted .iso-halo { opacity: 1; }
+
+    .iso-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      fill: var(--iso-label);
+    }
+
+    .iso-sub {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 500;
+      fill: var(--iso-sub);
+    }
+
+    .packet-pill-rect {
+      rx: 4;
+      stroke-width: 1.2;
+    }
+
+    .packet-pill-text {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      fill: #ffffff;
+    }
+
+    /* SEQUENCE DIAGRAM STYLING */
+    .seq-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 920px;
+      max-height: 440px;
+      display: block;
+    }
+
+    .seq-actor-box {
+      fill: var(--bg-card);
+      stroke: var(--cobalt);
+      stroke-width: 1.5;
+      rx: 5;
+    }
+
+    .seq-lifeline {
+      stroke: var(--border-strong);
+      stroke-width: 1.5;
+      stroke-dasharray: 4 4;
+    }
+
+    .seq-row-g { cursor: pointer; }
+    .seq-row-g:hover .seq-msg-bg { opacity: 1; }
+
+    /* BOTTOM PANE: PIPELINE FLOW (~32%) */
+    .flow-pane {
+      flex: 32;
+      min-height: 175px;
+      background: var(--bg-chrome);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .flow-header {
+      height: 38px;
+      flex-shrink: 0;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+    }
+
+    .flow-title-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .flow-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .flow-legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 4px;
+    }
+
+    .flow-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.12s;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--cobalt);
+      color: var(--cobalt);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .ctrl-btn.primary { color: #090f1d; }
+    .ctrl-btn.primary:hover { filter: brightness(1.08); }
+
+    .flow-table-wrap {
+      flex: 1;
+      overflow-y: auto;
+      background: var(--bg-stage);
+    }
+
+    .flow-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .flow-table th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-chrome);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      text-align: left;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      z-index: 2;
+    }
+
+    .flow-table td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .flow-table tr.log-row {
+      cursor: pointer;
+      transition: background 0.1s;
+    }
+
+    .flow-table tr.log-row:hover { background: var(--bg-hover); }
+    .flow-table tr.log-row.active-log { background: var(--bg-active-row); }
+    .flow-table tr.log-row.active-log td { color: var(--text-primary); font-weight: 600; }
+
+    .log-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .flow-empty {
+      padding: 26px 16px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       RIGHT PANEL: MODULE OVERVIEW / STEP DETAILS (340px)
+       ========================================================================= */
+    .right-panel {
+      width: 340px;
+      flex-shrink: 0;
+      background: var(--bg-chrome);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .right-header {
+      height: 40px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+    }
+
+    .right-header-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--text-primary);
+    }
+
+    .right-step-counter {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+
+    .right-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    .overview-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .overview-title {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .active-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      letter-spacing: 0.05em;
+    }
+
+    .overview-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .detail-para {
+      font-size: 12.5px;
+      line-height: 1.62;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .step-detail-title {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+      margin-bottom: 3px;
+    }
+
+    .step-detail-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    /* Highlighted Technical Callout Box */
+    .tech-callout {
+      background: var(--bg-callout);
+      border: 1px solid var(--border-strong);
+      border-left: 3px solid var(--cobalt);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin: 14px 0;
+    }
+
+    .tech-callout-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .type-pill {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 3px;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+    }
+
+    .route-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .tech-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Key-Value Spec Table */
+    .kv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .kv-table tr { border-bottom: 1px solid var(--border); }
+
+    .kv-table th {
+      width: 96px;
+      padding: 8px 6px 8px 0;
+      text-align: left;
+      vertical-align: top;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+
+    .kv-table td {
+      padding: 8px 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-primary);
+      line-height: 1.45;
+      word-break: break-word;
+    }
+
+    /* =========================================================================
+       DEPLOY MODAL & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      max-width: 520px;
+      width: 100%;
+      padding: 18px 20px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-code {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      margin: 10px 0;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: var(--text-primary);
+      color: var(--bg-stage);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 5px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.2s;
+      pointer-events: none;
+      z-index: 120;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1220px) {
+      .layer-name-tag, .kbd-legend, .flow-legend { display: none; }
+    }
+
+    @media (max-width: 980px) {
+      html, body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace-body { flex-direction: column; overflow: visible; }
+      .topbar-brand { width: auto; border-right: none; }
+      .layer-strip, .progress-block { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: 58px;
+        left: 0;
+        bottom: 0;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .main-stage { min-height: 360px; }
+      .flow-pane { min-height: 220px; }
+      .right-panel { width: 100%; border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER BAR (58px) -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <button class="hdr-btn mobile-menu-btn" onclick="window.__toggleMobileMenu()" aria-label="Menu">&#9776;</button>
+        <svg class="brand-icon" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <polygon points="18,3 31,10.5 31,25.5 18,33 5,25.5 5,10.5" fill="var(--cobalt-soft)" stroke="var(--cobalt)" stroke-width="1.8" />
+          <polyline points="5,10.5 18,18 31,10.5" stroke="var(--cobalt)" stroke-width="1.5" />
+          <line x1="18" y1="18" x2="18" y2="33" stroke="var(--cobalt)" stroke-width="1.5" />
+          <circle cx="18" cy="18" r="3" fill="var(--cobalt)" />
+        </svg>
+        <div class="brand-text-wrap">
+          <div class="brand-title">HORIZON SDV EXPLORER</div>
+          <div class="brand-sub">LEARN HOW CLOUD-NATIVE SDV CI/CD WORKS</div>
+        </div>
+      </div>
+
+      <div class="topbar-main">
+        <div class="now-learning-block">
+          <span class="now-pill">NOW LEARNING</span>
+          <div class="now-meta">
+            <div id="topModTitle" class="now-title">HORIZON — WHAT IS HORIZON SDV?</div>
+            <div id="topModSub" class="now-sub">CORE · 4 STEPS</div>
+          </div>
+        </div>
+
+        <div class="layer-strip" title="Active SDV Architecture Layer(s)">
+          <span class="strip-label">SDV LAYER</span>
+          <div id="layerBoxes" class="layer-boxes"></div>
+          <span id="layerNameTag" class="layer-name-tag">Foundation</span>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-top">
+            <span class="strip-label">LEARNING PROGRESS</span>
+            <span id="progressPct" class="progress-pct">0%</span>
+          </div>
+          <div class="progress-bar-track">
+            <div id="progressFill" class="progress-bar-fill"></div>
+          </div>
+          <div id="progressSub" class="progress-sub">0/14 COMPLETE · 14 REMAINING</div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="themeBtn" class="hdr-btn" onclick="window.__toggleTheme()" title="Toggle Light/Dark Mode">&#9790; Dark</button>
+          <button class="hdr-btn" onclick="window.__openDeployModal()" title="Deploy to Vercel">&#9650; Deploy</button>
+          <a class="hdr-btn" href="https://github.com/GoogleCloudPlatform/horizon-sdv" target="_blank" rel="noopener noreferrer">&#8599; GitHub</a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 3-PANE WORKSPACE BODY -->
+    <div class="workspace-body">
+      <!-- LEFT SIDEBAR (290px) -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-top">
+          <div class="sidebar-heading">HORIZON SDV MODULES</div>
+          <input id="searchInput" class="sidebar-search" type="text" placeholder="Filter modules or tools..." aria-label="Search modules" />
+          <div id="catTabs" class="cat-tabs"></div>
+        </div>
+        <div id="moduleList" class="module-list"></div>
+      </aside>
+
+      <!-- CENTER WORKSPACE -->
+      <main class="center-col">
+        <!-- TOP MAIN STAGE (~68%) -->
+        <section class="main-stage">
+          <div class="view-switcher">
+            <button id="btnViewArch" class="view-btn active" onclick="window.__setView('arch')">&#9672; ARCHITECTURE</button>
+            <button id="btnViewSeq" class="view-btn" onclick="window.__setView('seq')">&#8801; SEQUENCE</button>
+          </div>
+          <div class="kbd-legend">SPACE Play &middot; &larr;/&rarr; Step &middot; R Reset &middot; V View</div>
+          <div id="stageCanvasWrap" class="stage-canvas-wrap"></div>
+        </section>
+
+        <!-- BOTTOM PIPELINE FLOW PANE (~32%) -->
+        <section class="flow-pane">
+          <div class="flow-header">
+            <div class="flow-title-group">
+              <span class="flow-title">PIPELINE FLOW</span>
+              <div class="flow-legend">
+                <span><i class="legend-dot" style="background:var(--cobalt);"></i>Trigger</span>
+                <span><i class="legend-dot" style="background:var(--amber);"></i>Build / ABFS</span>
+                <span><i class="legend-dot" style="background:var(--emerald);"></i>GitOps / Infra</span>
+                <span><i class="legend-dot" style="background:var(--purple);"></i>Test / AI</span>
+              </div>
+            </div>
+            <div class="flow-controls">
+              <button id="playBtn" class="ctrl-btn primary" onclick="window.__togglePlay()">&#9654; PLAY</button>
+              <button class="ctrl-btn" onclick="window.__stepForward()">STEP</button>
+              <button class="ctrl-btn" onclick="window.__resetFlow()">RESET</button>
+            </div>
+          </div>
+          <div id="flowTableWrap" class="flow-table-wrap"></div>
+        </section>
+      </main>
+
+      <!-- RIGHT PANEL (340px) -->
+      <aside class="right-panel">
+        <div class="right-header">
+          <span id="rightHeaderTitle" class="right-header-title">MODULE OVERVIEW</span>
+          <span id="rightStepCounter" class="right-step-counter"></span>
+        </div>
+        <div id="rightContent" class="right-content"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- DEPLOY TO VERCEL MODAL -->
+  <div id="deployModal" class="modal-backdrop" onclick="if (event.target === this) window.__closeDeployModal();">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-family:var(--font-mono);font-size:13px;font-weight:800;">&#9650; DEPLOY TO VERCEL (karthikreddy183s-projects)</span>
+        <button class="hdr-btn" onclick="window.__closeDeployModal()">&#10005;</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.55;">
+        This is a 100% self-contained single-file site (<code>index.html</code>). Push it to your GitHub repo or deploy directly via CLI:
+      </p>
+      <div id="deployCmds" class="modal-code"># Option 1: Push to GitHub (auto-deploys on Vercel)
+git add index.html
+git commit -m "Update Horizon SDV Explorer"
+git push origin main
+
+# Option 2: Direct Vercel CLI Deploy
+npx vercel --prod</div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+        <button class="hdr-btn" onclick="window.__copyDeployCmds()">Copy Commands</button>
+        <a class="hdr-btn" style="background:var(--cobalt);color:#fff;border-color:var(--cobalt);" href="https://vercel.com/karthikreddy183s-projects" target="_blank" rel="noopener noreferrer">Open Vercel Dashboard &#8599;</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================================
+         SAFE STORAGE & CONSTANTS
+         ========================================================================= */
+      var LAYER_NAMES = {
+        1: "Foundation",
+        2: "Infra & K8s",
+        3: "GitOps",
+        4: "Code & IDE",
+        5: "Build & ABFS",
+        6: "Virtual Test",
+        7: "Agentic AI"
+      };
+
+      var TYPE_COLORS = {
+        trigger: "var(--cobalt)",
+        build: "var(--amber)",
+        infra: "var(--emerald)",
+        test: "var(--purple)"
+      };
+
+      var TYPE_LABELS = {
+        trigger: "TRIGGER",
+        build: "BUILD / ABFS",
+        infra: "GITOPS / INFRA",
+        test: "TEST / AI"
+      };
+
+      var safeStorage = {
+        get: function (k, fb) {
+          try { var v = window.localStorage.getItem(k); return v !== null ? v : fb; }
+          catch (e) { return fb; }
+        },
+        set: function (k, v) {
+          try { window.localStorage.setItem(k, v); } catch (e) { /* noop */ }
+        }
+      };
+
+      /* =========================================================================
+         ALL 14 HORIZON SDV MODULES (Accurate to GoogleCloudPlatform/horizon-sdv)
+         Every code block is a plain Array of strings — zero template-literal risk
+         ========================================================================= */
+      var MODULES = [
+        /* -------------------- CORE (4) -------------------- */
+        {
+          id: "horizon",
+          code: "HORIZON",
+          title: "What is Horizon SDV?",
+          cat: "CORE",
+          layers: [1],
+          repoPath: "GoogleCloudPlatform/horizon-sdv",
+          keyTools: "GCP, GKE, ABFS, Cuttlefish, RemotiveLabs",
+          purpose: "Open-source Agentic Innovation Platform for SDV",
+          overviewP1: "Co-launched by Google Cloud and Accenture under the Apache-2.0 license, Horizon SDV is an open-source Agentic Innovation Platform for Software-Defined Vehicles. It shifts automotive R&D from hardware-led, siloed benches to a unified, cloud-native, AI-native software workbench.",
+          overviewP2: "Built on the principle that CI/CD plumbing should not be an OEM differentiator — the vehicle experience should be — Horizon SDV supports both Android Automotive OS (AAOS/AOSP) and Rest of SDV (embedded ECUs via Eclipse OpenBSW & RemotiveLabs) through modular, opt-in building blocks.",
+          nodes: [
+            { id: "ecu", kind: "rack", x: 140, y: 205, label: "Legacy ECU Bench", sub: "Hardware-Led Silo" },
+            { id: "gcp", kind: "cloud", x: 380, y: 205, label: "Horizon SDV Cloud", sub: "GCP + GKE + IaC" },
+            { id: "aaos", kind: "cockpit", x: 640, y: 120, label: "Android Stream", sub: "AAOS IVI / AOSP" },
+            { id: "bsw", kind: "bus", x: 640, y: 290, label: "Rest of SDV", sub: "Remotive / OpenBSW" },
+            { id: "portal", kind: "laptop", x: 855, y: 205, label: "Dev Portal", sub: "Modular Opt-In" }
+          ],
+          edges: [
+            { from: "ecu", to: "gcp" },
+            { from: "gcp", to: "aaos" },
+            { from: "gcp", to: "bsw" },
+            { from: "aaos", to: "portal" },
+            { from: "bsw", to: "portal" }
+          ],
+          steps: [
+            {
+              title: "HARDWARE BOTTLENECK",
+              sub: "Traditional physical ECU benches slow R&D",
+              from: "ecu", to: "gcp", type: "trigger", time: "0.00s", metric: "Months Wait",
+              pill: "SHIFT LEFT", badge: "LEGACY SILO", comp: "OEM R&D",
+              info: "Migrate hardware-blocked workflows to cloud-native SDV",
+              desc: "Traditional automotive teams wait months for physical silicon and ECU test benches, while on-prem build farms struggle with 300GB AOSP checkouts. Horizon SDV lifts the entire inner and outer developer loop into Google Cloud.",
+              code: [
+                "# Horizon SDV Mission (Apache-2.0)",
+                "license: \"Apache-2.0\"",
+                "maintainers: [\"Google Cloud\", \"Accenture\"]",
+                "goal: \"Shift automotive R&D from hardware-led to cloud-native\""
+              ],
+              tool: "Horizon SDV Platform", layer: "L1 Foundation", impact: "Eliminates hardware wait queues"
+            },
+            {
+              title: "CLOUD-NATIVE FOUNDATION",
+              sub: "GCP, GKE & declarative Infrastructure as Code",
+              from: "gcp", to: "aaos", type: "infra", time: "0.45s", metric: "Multi-Zone",
+              pill: "GKE + IAC", badge: "CLOUD READY", comp: "Terraform / GKE",
+              info: "Provision elastic GKE cluster, VPC, DNS & GitOps control plane",
+              desc: "A single containerized Terraform deployment provisions a secure GCP VPC, regional GKE cluster, Config Connector (KCC), and Argo CD GitOps so OEMs get a repeatable production-grade SDV workbench in under an hour.",
+              code: [
+                "# Bootstrap reproducible SDV foundation",
+                "./deploy.sh -a",
+                "# Provisions: VPC, Cloud DNS, GKE, Artifact Registry, Argo CD"
+              ],
+              tool: "Terraform + GKE", layer: "L1/L2 Infra", impact: "Zero manual infrastructure drift"
+            },
+            {
+              title: "DUAL SDV STREAMS",
+              sub: "Android AAOS/AOSP + Rest of SDV (RemotiveLabs)",
+              from: "gcp", to: "bsw", type: "build", time: "1.10s", metric: "2 Streams",
+              pill: "AAOS + BSW", badge: "DUAL STREAM", comp: "SDV Workloads",
+              info: "Unify AAOS infotainment & embedded ECU pipelines on one platform",
+              desc: "Horizon SDV natively powers two complementary streams: the Android Stream (AAOS IVI & AOSP accelerated by ABFS + Cuttlefish) and the Rest of SDV Stream (Eclipse OpenBSW & RemotiveLabs virtual E/E topology).",
+              code: [
+                "sdv_streams:",
+                "  android: [\"AAOS IVI\", \"AOSP\", \"ABFS\", \"Cuttlefish\"]",
+                "  rest_of_sdv: [\"Eclipse OpenBSW\", \"RemotiveLabs\", \"vECU\"]"
+              ],
+              tool: "AAOS + OpenBSW", layer: "L5/L6 Build & Test", impact: "Single platform for entire vehicle"
+            },
+            {
+              title: "MODULAR ADOPTION",
+              sub: "Enable only needed modules via Developer Portal",
+              from: "aaos", to: "portal", type: "test", time: "1.80s", metric: "Opt-In",
+              pill: "PORTAL UI", badge: "MODULAR", comp: "Dev Portal",
+              info: "OEMs selectively enable ABFS, Cuttlefish, MTK or AI modules",
+              desc: "OEMs never have to rip-and-replace existing tools. Through Argo CD App-of-Apps and the Horizon Developer Portal, teams enable only the modules they need — whether that is ABFS alone, Cuttlefish testing, or full AI triage.",
+              code: [
+                "modular_adoption:",
+                "  keep_existing: [\"GitHub Enterprise\", \"Jira\", \"Corporate IdP\"]",
+                "  enable_from_horizon: [\"ABFS\", \"Cuttlefish\", \"Agentic AI\"]"
+              ],
+              tool: "Horizon Developer Portal", layer: "L3/L4 Portal", impact: "Zero vendor lock-in"
+            }
+          ]
+        },
+
+        {
+          id: "how-it-works",
+          code: "HOW IT WORKS",
+          title: "End-to-End Lifecycle",
+          cat: "CORE",
+          layers: [2, 4, 5, 6, 7],
+          repoPath: "deploy.sh · gitops/ · workloads/",
+          keyTools: "Terraform, Argo CD, Gerrit, ABFS, Cuttlefish, Gemini",
+          purpose: "Complete commit-to-virtual-vehicle & AI triage loop",
+          overviewP1: "Horizon SDV connects every stage of automotive software delivery into one automated cloud loop. Platform engineers bootstrap infrastructure once via Terraform and Argo CD, while vehicle engineers code in ephemeral Cloud Workstations and submit changes to Gerrit.",
+          overviewP2: "Every patchset triggers cloud-native CI pipelines backed by Google's ABFS for rapid AOSP builds, automatically boots virtual AAOS devices on Cuttlefish or physical benches via MTK Connect, and invokes Gemini/Antigravity AI agents to triage any failure.",
+          nodes: [
+            { id: "tf", kind: "rack", x: 115, y: 205, label: "Terraform + Argo", sub: "Bootstrap & GitOps" },
+            { id: "cws", kind: "laptop", x: 300, y: 120, label: "Cloud Workstation", sub: "Portal + IDE" },
+            { id: "gerrit", kind: "server", x: 300, y: 290, label: "Gerrit + Keycloak", sub: "CL Review & SSO" },
+            { id: "ci", kind: "cloud", x: 550, y: 205, label: "CI + ABFS", sub: "Jenkins / Argo WF" },
+            { id: "test", kind: "cockpit", x: 785, y: 120, label: "Cuttlefish / MTK", sub: "Virtual & HIL" },
+            { id: "ai", kind: "ai", x: 785, y: 290, label: "Gemini / Antigravity", sub: "Read-Only Triage" }
+          ],
+          edges: [
+            { from: "tf", to: "cws" },
+            { from: "cws", to: "gerrit" },
+            { from: "gerrit", to: "ci" },
+            { from: "ci", to: "test" },
+            { from: "test", to: "ai" }
+          ],
+          steps: [
+            {
+              title: "PLATFORM BOOTSTRAP",
+              sub: "./deploy.sh + Terraform + Argo CD",
+              from: "tf", to: "cws", type: "infra", time: "0.00s", metric: "< 45 min",
+              pill: "TF + ARGO", badge: "DAY-0", comp: "Terraform / Argo CD",
+              info: "Provision GCP/GKE and reconcile gitops/apps/ automatically",
+              desc: "Platform admins run ./deploy.sh to apply Terraform modules for VPC, GKE, and Cloud DNS, then hand control to Argo CD which continuously reconciles Keycloak, Portal, Gerrit, Jenkins, ABFS, and Observability.",
+              code: [
+                "./deploy.sh -a",
+                "# Argo CD syncs gitops/apps/ -> Keycloak, Portal, ABFS, CI"
+              ],
+              tool: "Terraform + Argo CD", layer: "L2/L3 Infra & GitOps", impact: "Repeatable Day-0 deployment"
+            },
+            {
+              title: "CLOUD CODING",
+              sub: "Developer Portal spawns Cloud Workstation",
+              from: "cws", to: "gerrit", type: "trigger", time: "0.60s", metric: "2 min",
+              pill: "LAUNCH IDE", badge: "KEYCLOAK SSO", comp: "Dev Portal / CWS",
+              info: "Engineer launches pre-baked AAOS Cloud Workstation from browser",
+              desc: "Authenticated via Keycloak SSO, an engineer opens the Horizon Developer Portal and starts a high-CPU Cloud Workstation pre-loaded with Android Studio for Platform (ASfP) and Code OSS — zero local AOSP cloning.",
+              code: [
+                "horizon workstation start --profile aaos-asfp",
+                "# Source code stays strictly inside the private GCP VPC"
+              ],
+              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Minutes to onboard new devs"
+            },
+            {
+              title: "CODE REVIEW",
+              sub: "Gerrit CL push + Keycloak SSO",
+              from: "gerrit", to: "ci", type: "trigger", time: "1.20s", metric: "CL #4821",
+              pill: "CL #4821", badge: "WEBHOOK", comp: "Gerrit",
+              info: "Patchset uploaded to Gerrit triggers CI verification webhook",
+              desc: "The developer pushes a Change List (CL) to Gerrit. Keycloak group claims enforce review permissions while Gerrit fires an immediate webhook to Jenkins and Argo Workflows.",
+              code: [
+                "git push origin HEAD:refs/for/main",
+                "# Gerrit stream-event -> triggers pre-submit AAOS verification"
+              ],
+              tool: "Gerrit + Keycloak", layer: "L4 Code & IDE", impact: "Android-scale multi-repo review"
+            },
+            {
+              title: "CLOUD BUILD & ABFS",
+              sub: "Jenkins / Argo Workflows + ABFS FUSE mount",
+              from: "ci", to: "test", type: "build", time: "1.95s", metric: "< 2 min",
+              pill: "ABFS FUSE", badge: "CAS CACHE", comp: "ABFS / CI",
+              info: "Ephemeral GKE pod mounts AOSP via ABFS & compiles AAOS image",
+              desc: "An autoscaled GKE runner pod mounts the full 300GB AOSP tree lazily in under 2 minutes via ABFS FUSE, compiles only the delta using shared CAS caching, and publishes the AAOS system image to GCS.",
+              code: [
+                "abfs-client mount /src/aosp --revision android-15",
+                "m -j$(nproc) dist  # Streams only accessed chunks on demand"
+              ],
+              tool: "ABFS + Argo Workflows", layer: "L5 Build & ABFS", impact: "Up to 30x faster sync & build"
+            },
+            {
+              title: "VIRTUAL TEST & AI TRIAGE",
+              sub: "Cuttlefish + MTK Connect + Gemini / Antigravity",
+              from: "test", to: "ai", type: "test", time: "2.70s", metric: "WebRTC + AI",
+              pill: "AI TRIAGE", badge: "READ-ONLY", comp: "Cuttlefish / Gemini",
+              info: "Run CTS on Cuttlefish; Gemini agent diagnoses any failure",
+              desc: "The built AAOS image boots on a nested-virtualization Cuttlefish instance (streamed via MTK Connect WebRTC). If any test or compile step fails, the Gemini/Antigravity agent inspects logs via MCP in read-only mode and proposes a fix.",
+              code: [
+                "triage_agent: \"Gemini + Antigravity (MCP Gateway)\"",
+                "mode: \"read-only (proposes patch, never mutates repo)\""
+              ],
+              tool: "Cuttlefish + Gemini AI", layer: "L6/L7 Test & AI", impact: "Compressed debug MTTR"
+            }
+          ]
+        },
+
+        {
+          id: "oem-value",
+          code: "OEM VALUE",
+          title: "Why OEMs Choose Horizon",
+          cat: "CORE",
+          layers: [1],
+          repoPath: "docs/ · LICENSE (Apache-2.0)",
+          keyTools: "Elastic GKE, Cuttlefish, Apache-2.0, Gemini AI",
+          purpose: "Business case for automotive OEM CI/CD transformation",
+          overviewP1: "Automotive OEMs face an existential transition: vehicle differentiation is now defined by software velocity, OTA cadence, and cockpit intelligence — yet legacy on-prem CI farms and scarce physical ECU benches bottleneck thousands of engineers.",
+          overviewP2: "Horizon SDV solves this with four executive pillars: left-shift hardware independence, elastic cloud economics, 100% open-source zero lock-in, and built-in Agentic AI failure triage.",
+          nodes: [
+            { id: "shift", kind: "cockpit", x: 145, y: 205, label: "Left-Shift Virtual", sub: "Test Before Silicon" },
+            { id: "scale", kind: "cloud", x: 380, y: 205, label: "Elastic GKE", sub: "Scale 0 -> N" },
+            { id: "open", kind: "server", x: 615, y: 205, label: "Apache-2.0 Open", sub: "Zero Lock-In" },
+            { id: "ai", kind: "ai", x: 840, y: 205, label: "Agentic AI", sub: "Faster MTTR" }
+          ],
+          edges: [
+            { from: "shift", to: "scale" },
+            { from: "scale", to: "open" },
+            { from: "open", to: "ai" }
+          ],
+          steps: [
+            {
+              title: "LEFT-SHIFT HARDWARE INDEPENDENCE",
+              sub: "Test AAOS & E/E months before silicon exists",
+              from: "shift", to: "scale", type: "test", time: "0.00s", metric: "-70% HIL CapEx",
+              pill: "VIRTUAL FIRST", badge: "LEFT-SHIFT", comp: "Cuttlefish / Remotive",
+              info: "Validate AAOS & E/E topologies in cloud before physical ECUs arrive",
+              desc: "Instead of blocking 500 developers on 20 physical ECU test benches, teams run parallel Cuttlefish AAOS instances and RemotiveLabs virtual E/E buses in the cloud — catching 90%+ of regressions months before hardware tape-out.",
+              code: [
+                "hardware_strategy:",
+                "  pr_gating: \"Parallel Cuttlefish VMs + RemotiveTopology\"",
+                "  physical_hil: \"Reserved for final silicon & thermal sign-off\""
+              ],
+              tool: "Cuttlefish + RemotiveLabs", layer: "L6 Virtual Test", impact: "Decouples SW from HW timelines"
+            },
+            {
+              title: "ELASTIC SCALE & COST CONTROL",
+              sub: "Ephemeral GKE pods & scale-to-zero workstations",
+              from: "scale", to: "open", type: "infra", time: "0.55s", metric: "0 Idle Nodes",
+              pill: "AUTOSCALE", badge: "FINOPS", comp: "GKE Autoscaler",
+              info: "Scale build runners 0 -> N on demand; auto-stop idle IDEs",
+              desc: "Static on-prem build farms sit idle overnight and queue for hours before release freezes. Horizon SDV spins up ephemeral GKE build pods on demand and automatically pauses idle Cloud Workstations to slash TCO.",
+              code: [
+                "elastic_ci:",
+                "  build_runners: \"Ephemeral GKE pods (autoscale 0..N)\"",
+                "  workstations: \"Auto-hibernate after idle timeout\""
+              ],
+              tool: "GKE + Cloud Workstations", layer: "L2 Infra & K8s", impact: "Pay only for active compute"
+            },
+            {
+              title: "OPEN-SOURCE & ZERO LOCK-IN",
+              sub: "Differentiate on the vehicle, not the toolchain",
+              from: "open", to: "ai", type: "trigger", time: "1.15s", metric: "Apache-2.0",
+              pill: "OPEN STACK", badge: "NO LOCK-IN", comp: "Apache-2.0",
+              info: "Standard open-source stack: Gerrit, Argo, Jenkins, RemotiveLabs",
+              desc: "Every component is open-source and industry-standard under Apache-2.0. OEMs retain 100% ownership of their infrastructure code and can swap or keep any existing enterprise tool without proprietary licensing traps.",
+              code: [
+                "open_ecosystem:",
+                "  license: \"Apache-2.0\"",
+                "  standards: [\"Terraform\", \"Kubernetes\", \"Argo CD\", \"Gerrit\", \"Jenkins\"]"
+              ],
+              tool: "Open-Source Ecosystem", layer: "L1 Foundation", impact: "Full OEM architectural sovereignty"
+            },
+            {
+              title: "AGENTIC AI ACCELERATION",
+              sub: "Pre-built read-only triage agents compress R&D debug cycles",
+              from: "ai", to: "shift", type: "test", time: "1.80s", metric: "3x Faster Fix",
+              pill: "GEMINI AI", badge: "GOVERNED", comp: "Gemini / MCP",
+              info: "AI agents analyze build/CTS logs safely via MCP Gateway",
+              desc: "Built-in Gemini and Antigravity agents automatically correlate failed Soong builds, SELinux denials, and CTS stack traces against recent CL diffs — delivering actionable root-cause summaries under strict read-only guardrails.",
+              code: [
+                "ai_governance:",
+                "  gateway: \"MCP Gateway Registry + Keycloak RBAC\"",
+                "  guardrails: \"Strict read-only; proposals only\""
+              ],
+              tool: "Gemini + Antigravity", layer: "L7 Agentic AI", impact: "Reduces developer triage toil"
+            }
+          ]
+        },
+
+        {
+          id: "abfs",
+          code: "ABFS",
+          title: "Another Build File System",
+          cat: "CORE",
+          layers: [5],
+          repoPath: "experimental/kcc-google-abfs/ · workloads/",
+          keyTools: "ABFS Server, Cloud Spanner CAS, Uploader, abfs-client",
+          purpose: "Eliminate 300GB AOSP repo sync bottlenecks via lazy FUSE",
+          overviewP1: "Google's Another Build File System (ABFS) is the centerpiece build accelerator in Horizon SDV Release 5.0.0+. A full AOSP/AAOS checkout exceeds 300GB and traditionally takes 45–90 minutes per clean repo sync on massive local SSDs.",
+          overviewP2: "ABFS replaces eager git cloning with a 3-module GKE architecture backed by Cloud Spanner Content-Addressed Storage (CAS). Build pods and workstations mount the entire AOSP tree lazily via FUSE in under 2 minutes, streaming only the exact file chunks the compiler reads.",
+          nodes: [
+            { id: "aosp", kind: "rack", x: 115, y: 205, label: "AOSP Manifest", sub: "300GB+ Source" },
+            { id: "uploader", kind: "server", x: 315, y: 115, label: "ABFS Uploader", sub: "Seeder / Indexer" },
+            { id: "spanner", kind: "db", x: 315, y: 295, label: "ABFS Server + CAS", sub: "Cloud Spanner" },
+            { id: "fuse", kind: "cloud", x: 585, y: 205, label: "abfs-client-ubuntu", sub: "Lazy FUSE Mount" },
+            { id: "builder", kind: "laptop", x: 840, y: 205, label: "AAOS Build Pod", sub: "Incremental Build" }
+          ],
+          edges: [
+            { from: "aosp", to: "uploader" },
+            { from: "uploader", to: "spanner" },
+            { from: "spanner", to: "fuse" },
+            { from: "fuse", to: "builder" }
+          ],
+          steps: [
+            {
+              title: "THE 300GB AOSP BOTTLENECK",
+              sub: "Traditional repo sync takes 45–90 min & massive SSDs",
+              from: "aosp", to: "uploader", type: "trigger", time: "0.00s", metric: "300 GB",
+              pill: "300GB AOSP", badge: "BOTTLENECK", comp: "AOSP Repo",
+              info: "Traditional repo sync downloads gigabytes of unused files",
+              desc: "A standard AAOS build downloads hundreds of gigabytes across 1,000+ git repositories before compiling a single line of C++ or Java — wasting 45–90 minutes of wall-clock time and terabytes of ephemeral CI disk I/O.",
+              code: [
+                "# Legacy AOSP checkout (slow & disk-heavy):",
+                "repo sync -c -j8   # ~45-90 minutes, >300 GB local SSD",
+                "# 85%+ of synced files are never touched by a given target!"
+              ],
+              tool: "Traditional repo sync", layer: "L5 Build & ABFS", impact: "Identifies #1 SDV CI bottleneck"
+            },
+            {
+              title: "3-MODULE GKE SETUP",
+              sub: "ABFS Server + Spanner CAS, Uploader, abfs-client-ubuntu",
+              from: "uploader", to: "spanner", type: "infra", time: "0.50s", metric: "3 Modules",
+              pill: "3-MOD GKE", badge: "SPANNER CAS", comp: "ABFS GKE",
+              info: "Deploy ABFS Server, Uploader & Client modules on GKE",
+              desc: "Horizon SDV Rel 5.0.0+ runs ABFS cleanly on GKE in three modular parts: (1) ABFS Server backed by Cloud Spanner CAS, (2) ABFS Uploader/Seeder pods, and (3) abfs-client-module-ubuntu mounted inside CI runners and Cloud Workstations.",
+              code: [
+                "abfs_gke_modules:",
+                "  1_server: \"ABFS Server + Cloud Spanner CAS\"",
+                "  2_uploader: \"ABFS Uploader / Seeder pods\"",
+                "  3_client: \"abfs-client-module-ubuntu (FUSE)\""
+              ],
+              tool: "ABFS on GKE (Rel 5.0+)", layer: "L5 Build & ABFS", impact: "Cloud-native managed CAS"
+            },
+            {
+              title: "SEEDING AAOS REVISIONS",
+              sub: "License import + uploader indexes AOSP into Spanner CAS",
+              from: "uploader", to: "spanner", type: "build", time: "1.10s", metric: "SHA-256 CAS",
+              pill: "SEED CAS", badge: "INDEXED", comp: "ABFS Uploader",
+              info: "Uploader hashes AOSP manifests into deduplicated Spanner CAS",
+              desc: "After importing the ABFS license, the Uploader continuously ingests upstream AOSP and internal OEM manifests, hashing every file into deduplicated Content-Addressed Storage (CAS) blobs indexed in Cloud Spanner.",
+              code: [
+                "abfs-uploader seed --manifest android-15-automotive.xml",
+                "# Deduplicates identical blobs across all branches & devs"
+              ],
+              tool: "ABFS Uploader", layer: "L5 Build & ABFS", impact: "Single deduplicated source pool"
+            },
+            {
+              title: "LAZY FUSE MOUNT",
+              sub: "abfs-client mounts full AOSP tree in < 2 min",
+              from: "spanner", to: "fuse", type: "build", time: "1.75s", metric: "< 2 min",
+              pill: "FUSE MOUNT", badge: "ON-DEMAND", comp: "abfs-client",
+              info: "Mount virtual AOSP filesystem; stream only accessed chunks",
+              desc: "When a CI build pod or Cloud Workstation starts, abfs-client-module-ubuntu mounts the full AOSP directory tree via FUSE in under 2 minutes. Zero bytes are downloaded eagerly — chunks stream on demand when the compiler opens a file.",
+              code: [
+                "abfs-client mount /workspace/aosp \\",
+                "  --server abfs-server.abfs.svc.cluster.local:50051",
+                "# Instant POSIX tree — streams only needed blocks"
+              ],
+              tool: "abfs-client-module-ubuntu", layer: "L5 Build & ABFS", impact: "95%+ reduction in sync wait"
+            },
+            {
+              title: "FAST INCREMENTAL BUILDS",
+              sub: "Shared CAS deduplication across hundreds of developers",
+              from: "fuse", to: "builder", type: "build", time: "2.40s", metric: "10x-30x",
+              pill: "CACHE HIT", badge: "FAST BUILD", comp: "Soong / Ninja",
+              info: "Compile AAOS directly over FUSE with shared CAS hits",
+              desc: "Soong and Ninja compile directly against the ABFS FUSE mount. Because hundreds of engineers share the same deduplicated Cloud Spanner CAS backend, incremental and pre-submit AAOS builds finish in minutes instead of hours.",
+              code: [
+                "lunch sdk_car_x86_64-trunk_staging-userdebug",
+                "m -j$(nproc)  # Shared CAS hits -> fast incremental AAOS image"
+              ],
+              tool: "ABFS + Soong/Ninja", layer: "L5 Build & ABFS", impact: "Massive developer velocity boost"
+            }
+          ]
+        },
+
+        /* -------------------- INFRA (3) -------------------- */
+        {
+          id: "terraform",
+          code: "TERRAFORM",
+          title: "IaC Foundation & deploy.sh",
+          cat: "INFRA",
+          layers: [2],
+          repoPath: "terraform/ · versions.yaml · deploy.sh",
+          keyTools: "Terraform, GCS State, versions.yaml, platform-drain-gate",
+          purpose: "Reproducible Day-0 GCP provisioning & safe teardown",
+          overviewP1: "Horizon SDV treats every cloud resource as version-controlled code. The root ./deploy.sh script orchestrates Terraform modules inside terraform/ while pinning all container images, Helm charts, and provider versions in versions.yaml.",
+          overviewP2: "Remote state is stored securely in a Google Cloud Storage (GCS) bucket, and lifecycle safety is guaranteed by platform-drain-gate so upgrades or environment teardowns never leave orphaned load balancers or corrupt active builds.",
+          nodes: [
+            { id: "prereq", kind: "laptop", x: 140, y: 205, label: "GCP Prereqs", sub: "GCS State Bucket" },
+            { id: "ver", kind: "server", x: 375, y: 205, label: "versions.yaml", sub: "Single Source" },
+            { id: "deploy", kind: "cloud", x: 615, y: 205, label: "./deploy.sh", sub: "VPC / DNS / GKE" },
+            { id: "drain", kind: "rack", x: 845, y: 205, label: "Drain Gate", sub: "Safe Lifecycle" }
+          ],
+          edges: [
+            { from: "prereq", to: "ver" },
+            { from: "ver", to: "deploy" },
+            { from: "deploy", to: "drain" }
+          ],
+          steps: [
+            {
+              title: "GCP PREREQUISITES & GCS STATE",
+              sub: "Enable APIs & initialize remote Terraform state bucket",
+              from: "prereq", to: "ver", type: "infra", time: "0.00s", metric: "GCS State",
+              pill: "TF INIT", badge: "REMOTE STATE", comp: "Terraform",
+              info: "Configure GCP project, IAM roles & encrypted GCS backend",
+              desc: "Before provisioning, the bootstrap validates required GCP APIs (GKE, Compute, DNS, Spanner, Workstations) and initializes an encrypted GCS state bucket so multiple platform engineers can collaborate safely.",
+              code: [
+                "terraform {",
+                "  backend \"gcs\" { bucket = \"horizon-sdv-tf-state\" }",
+                "}"
+              ],
+              tool: "Terraform Backend", layer: "L2 Infra & K8s", impact: "Team-safe state locking"
+            },
+            {
+              title: "VERSIONS.YAML PINNING",
+              sub: "Single source of truth for all platform versions",
+              from: "ver", to: "deploy", type: "infra", time: "0.55s", metric: "Pinned",
+              pill: "VERSIONS", badge: "REPRODUCIBLE", comp: "versions.yaml",
+              info: "Read pinned Helm charts, Terraform & image digests",
+              desc: "versions.yaml at the repo root pins every tool version (Argo CD, Keycloak, MTK Connect, ABFS, Jenkins) so dev, staging, and production SDV environments are 100% deterministic.",
+              code: [
+                "# versions.yaml",
+                "horizon_release: \"5.0.0+\"",
+                "mtk_connect: \"v1.13.0\"",
+                "argocd_chart: \"pinned\""
+              ],
+              tool: "versions.yaml", layer: "L2 Infra & K8s", impact: "Zero dependency drift"
+            },
+            {
+              title: "DEPLOY.SH PROVISIONING",
+              sub: "Creates VPC, Cloud DNS, Artifact Registry & GKE",
+              from: "deploy", to: "drain", type: "infra", time: "1.20s", metric: "VPC + GKE",
+              pill: "TF APPLY", badge: "PROVISIONED", comp: "deploy.sh",
+              info: "Apply modular Terraform stacks for core GCP foundation",
+              desc: "Running ./deploy.sh applies the modular Terraform graph: private VPC networking, Cloud NAT, Cloud DNS managed zones, Artifact Registry repositories, and the regional GKE cluster.",
+              code: [
+                "./deploy.sh -a",
+                "# Provisions VPC, Cloud NAT, Cloud DNS, Artifact Registry, GKE"
+              ],
+              tool: "./deploy.sh", layer: "L2 Infra & K8s", impact: "One-command cloud foundation"
+            },
+            {
+              title: "PLATFORM-DRAIN-GATE SAFETY",
+              sub: "Safe cluster upgrades & clean environment destroy",
+              from: "drain", to: "prereq", type: "infra", time: "1.90s", metric: "Safe Drain",
+              pill: "DRAIN GATE", badge: "PROTECTED", comp: "Drain Gate",
+              info: "Gracefully drain active workloads before upgrade or destroy",
+              desc: "platform-drain-gate protects long-running AAOS builds and ABFS uploaders during GKE node upgrades and ensures clean teardown of Kubernetes-managed load balancers before Terraform destroy.",
+              code: [
+                "platform_drain_gate:",
+                "  action: \"Wait for active CI/ABFS pods before node drain\""
+              ],
+              tool: "platform-drain-gate", layer: "L2 Infra & K8s", impact: "Zero interrupted builds"
+            }
+          ]
+        },
+
+        {
+          id: "gke-kcc",
+          code: "GKE & KCC",
+          title: "Kubernetes & Config Connector",
+          cat: "INFRA",
+          layers: [2],
+          repoPath: "terraform/modules/gke/ · experimental/kcc-google-abfs/",
+          keyTools: "GKE, Node Pools, Config Connector (KCC), Workload Identity",
+          purpose: "Elastic compute runtime & Kubernetes-native GCP CRDs",
+          overviewP1: "Google Kubernetes Engine (GKE) is the unified compute fabric for Horizon SDV. Specialized autoscaling node pools separate steady platform services from heavy AAOS compilation pods and nested-virtualization Cuttlefish runners.",
+          overviewP2: "With Kubernetes Config Connector (KCC), Workload Identity Federation, and GKE Connect Gateway, GCP resources like Cloud Spanner and GCS buckets are managed declaratively as Kubernetes CRDs with zero static service account keys.",
+          nodes: [
+            { id: "gke", kind: "cloud", x: 145, y: 205, label: "GKE Cluster", sub: "Compute + Nested Virt" },
+            { id: "kcc", kind: "server", x: 385, y: 120, label: "Config Connector", sub: "GCP CRDs" },
+            { id: "wi", kind: "db", x: 385, y: 290, label: "Workload Identity", sub: "Keyless IAM" },
+            { id: "gw", kind: "laptop", x: 750, y: 205, label: "Connect Gateway", sub: "Zero-Trust Access" }
+          ],
+          edges: [
+            { from: "gke", to: "kcc" },
+            { from: "gke", to: "wi" },
+            { from: "kcc", to: "gw" },
+            { from: "wi", to: "gw" }
+          ],
+          steps: [
+            {
+              title: "SPECIALIZED NODE POOLS",
+              sub: "Compute, ABFS NVMe & nested-virt node pools",
+              from: "gke", to: "kcc", type: "infra", time: "0.00s", metric: "3 Pools",
+              pill: "NODE POOLS", badge: "NESTED VIRT", comp: "GKE",
+              info: "Isolate core services, ABFS storage & nested-virt Cuttlefish",
+              desc: "GKE runs dedicated node pools with taints and labels: core services (Portal, Argo, Keycloak), high-IOPS NVMe pools for ABFS, and nested-virtualization pools for Cuttlefish Android virtual devices.",
+              code: [
+                "node_pools:",
+                "  - core-pool (steady platform services)",
+                "  - abfs-nvme-pool (high-IOPS CAS cache)",
+                "  - nested-virt-pool (Cuttlefish GCE/K8s)"
+              ],
+              tool: "GKE Node Pools", layer: "L2 Infra & K8s", impact: "Optimal price-performance per workload"
+            },
+            {
+              title: "CONFIG CONNECTOR (KCC)",
+              sub: "Manage GCP resources as Kubernetes CRDs",
+              from: "kcc", to: "gw", type: "infra", time: "0.60s", metric: "GCP CRDs",
+              pill: "KCC CRD", badge: "DECLARATIVE", comp: "KCC",
+              info: "Provision Spanner & GCS buckets via GitOps YAML",
+              desc: "Kubernetes Config Connector lets Argo CD declare and reconcile native Google Cloud resources (such as ABFS Cloud Spanner instances and GCS buckets) right alongside Kubernetes Deployments.",
+              code: [
+                "apiVersion: spanner.cnrm.cloud.google.com/v1beta1",
+                "kind: SpannerInstance",
+                "metadata: { name: \"abfs-cas-spanner\", namespace: \"abfs\" }"
+              ],
+              tool: "Config Connector (KCC)", layer: "L2 Infra & K8s", impact: "Unified GitOps for K8s + GCP"
+            },
+            {
+              title: "WORKLOAD IDENTITY FEDERATION",
+              sub: "Keyless Kubernetes-to-GCP IAM authentication",
+              from: "gke", to: "wi", type: "infra", time: "1.20s", metric: "Zero Keys",
+              pill: "KEYLESS IAM", badge: "ZERO TRUST", comp: "Workload ID",
+              info: "Bind K8s ServiceAccounts directly to GCP IAM roles",
+              desc: "Every pod authenticates to GCP APIs (Spanner, GCS, Artifact Registry) using short-lived Workload Identity tokens — completely eliminating leaked JSON service account keys.",
+              code: [
+                "iam.gke.io/gcp-service-account: abfs-sa@project.iam.gserviceaccount.com",
+                "# Short-lived OIDC token exchange — zero static credentials"
+              ],
+              tool: "Workload Identity", layer: "L2 Infra & K8s", impact: "Enterprise-grade IAM security"
+            },
+            {
+              title: "CONNECT GATEWAY ACCESS",
+              sub: "Secure fleet-level kubectl without public endpoints",
+              from: "wi", to: "gw", type: "trigger", time: "1.80s", metric: "Private K8s",
+              pill: "GATEWAY", badge: "PRIVATE", comp: "Connect GW",
+              info: "Authenticate operators to private GKE via Google IAM",
+              desc: "GKE Connect Gateway allows platform admins and CI pipelines to interact with private GKE clusters securely through Google Cloud IAM without exposing public control plane IPs.",
+              code: [
+                "gcloud container fleet memberships get-credentials horizon-gke",
+                "# Routes kubectl through Connect Gateway with IAM audit logs"
+              ],
+              tool: "Connect Gateway", layer: "L2 Infra & K8s", impact: "Eliminates bastion host sprawl"
+            }
+          ]
+        },
+
+        {
+          id: "argocd",
+          code: "ARGO CD",
+          title: "GitOps Control Plane",
+          cat: "INFRA",
+          layers: [3],
+          repoPath: "gitops/apps/",
+          keyTools: "Argo CD, App-of-Apps, Helm, Kustomize",
+          purpose: "Continuous declarative sync & self-healing for all services",
+          overviewP1: "Argo CD serves as the continuous GitOps control plane for Horizon SDV. Rather than running imperative scripts against GKE, every platform service is declared as a GitOps Application inside gitops/apps/.",
+          overviewP2: "Argo CD continuously reconciles Helm charts and Kubernetes manifests, automatically heals manual configuration drift, and powers modular enablement from the Horizon Developer Portal.",
+          nodes: [
+            { id: "git", kind: "server", x: 140, y: 205, label: "gitops/apps/", sub: "Git Source of Truth" },
+            { id: "argo", kind: "cloud", x: 390, y: 205, label: "Argo CD", sub: "App-of-Apps" },
+            { id: "gke", kind: "rack", x: 640, y: 205, label: "GKE Workloads", sub: "Helm + Manifests" },
+            { id: "portal", kind: "laptop", x: 855, y: 205, label: "Dev Portal", sub: "Module Toggle" }
+          ],
+          edges: [
+            { from: "git", to: "argo" },
+            { from: "argo", to: "gke" },
+            { from: "gke", to: "portal" }
+          ],
+          steps: [
+            {
+              title: "WATCH GITOPS/APPS/",
+              sub: "Git repository is the single source of truth",
+              from: "git", to: "argo", type: "trigger", time: "0.00s", metric: "Git Poll",
+              pill: "GIT SYNC", badge: "APP-OF-APPS", comp: "Argo CD",
+              info: "Argo CD watches gitops/apps/ for desired cluster state",
+              desc: "A root Argo CD Application monitors gitops/apps/. Every change to a Helm value, image tag, or RBAC policy goes through Git review before touching the cluster.",
+              code: [
+                "apiVersion: argoproj.io/v1alpha1",
+                "kind: Application",
+                "spec: { source: { path: \"gitops/apps\" } }"
+              ],
+              tool: "Argo CD", layer: "L3 GitOps", impact: "Full Git audit trail"
+            },
+            {
+              title: "RECONCILE HELM & MANIFESTS",
+              sub: "Deploys Keycloak, Gerrit, Jenkins, ABFS, MTK & AI",
+              from: "argo", to: "gke", type: "infra", time: "0.60s", metric: "12+ Apps",
+              pill: "HELM SYNC", badge: "RECONCILED", comp: "Argo CD",
+              info: "Render & apply child Helm charts across GKE namespaces",
+              desc: "The App-of-Apps pattern fans out child Applications across isolated namespaces — installing and upgrading Keycloak, Portal, Gerrit, Jenkins, Argo Workflows, ABFS, MTK Connect, and Grafana automatically.",
+              code: [
+                "child_apps: [\"keycloak\", \"portal\", \"gerrit\", \"jenkins\",",
+                "  \"argo-workflows\", \"abfs\", \"mtk-connect\", \"grafana\"]"
+              ],
+              tool: "Helm + Kustomize", layer: "L3 GitOps", impact: "Consistent multi-service rollouts"
+            },
+            {
+              title: "SELF-HEALING DRIFT DETECTION",
+              sub: "Auto-reverts unauthorized manual cluster edits",
+              from: "gke", to: "argo", type: "infra", time: "1.20s", metric: "Self-Heal",
+              pill: "DRIFT FIX", badge: "SELF-HEAL", comp: "Argo CD",
+              info: "Detect out-of-band kubectl edits and restore Git state",
+              desc: "With prune: true and selfHeal: true enabled, Argo CD detects any manual mutation in GKE within seconds and restores the exact Git-approved configuration.",
+              code: [
+                "syncPolicy:",
+                "  automated: { prune: true, selfHeal: true }"
+              ],
+              tool: "Argo CD Controller", layer: "L3 GitOps", impact: "Eliminates snowflake clusters"
+            },
+            {
+              title: "PORTAL MODULE ENABLEMENT",
+              sub: "Toggle optional SDV capabilities cleanly",
+              from: "argo", to: "portal", type: "trigger", time: "1.80s", metric: "Modular",
+              pill: "ENABLE MOD", badge: "OPT-IN", comp: "Dev Portal",
+              info: "Surface live Argo CD health & module status in Dev Portal",
+              desc: "The Horizon Developer Portal displays live sync health for every enabled module, allowing OEMs to start small and turn on ABFS, RemotiveLabs, or Agentic AI as teams scale.",
+              code: [
+                "module_status: \"Synced & Healthy\"",
+                "sso_access: \"Keycloak OIDC (horizon-admins)\""
+              ],
+              tool: "Argo CD + Portal", layer: "L3 GitOps", impact: "Frictionless incremental adoption"
+            }
+          ]
+        },
+
+        /* -------------------- BUILD (3) -------------------- */
+        {
+          id: "gerrit",
+          code: "GERRIT",
+          title: "Android-Scale Code Review",
+          cat: "BUILD",
+          layers: [4],
+          repoPath: "gitops/apps/gerrit/",
+          keyTools: "Gerrit Code Review, Keycloak OAuth2, Repo Manifests",
+          purpose: "Multi-repository AOSP/AAOS patchset review & CI gating",
+          overviewP1: "Android Automotive OS spans over 1,000 Git repositories managed via repo manifests. Horizon SDV deploys Gerrit Code Review natively on GKE to support authentic Android patchset-by-patchset review at enterprise scale.",
+          overviewP2: "Gerrit integrates directly with Keycloak OAuth2 SSO for group-based permissions and emits real-time events on every patchset upload to trigger pre-submit CI builds.",
+          nodes: [
+            { id: "dev", kind: "laptop", x: 140, y: 205, label: "Developer IDE", sub: "repo upload" },
+            { id: "kc", kind: "server", x: 380, y: 115, label: "Keycloak SSO", sub: "OAuth2 Groups" },
+            { id: "ger", kind: "rack", x: 380, y: 295, label: "Gerrit Server", sub: "Multi-Repo AOSP" },
+            { id: "ci", kind: "cloud", x: 760, y: 205, label: "CI Gate", sub: "Verified +1" }
+          ],
+          edges: [
+            { from: "dev", to: "ger" },
+            { from: "kc", to: "ger" },
+            { from: "ger", to: "ci" }
+          ],
+          steps: [
+            {
+              title: "MULTI-REPO MANIFEST HOSTING",
+              sub: "Native hosting for 1,000+ AOSP/AAOS repositories",
+              from: "dev", to: "ger", type: "infra", time: "0.00s", metric: "1000+ Repos",
+              pill: "MANIFEST", badge: "AOSP SCALE", comp: "Gerrit",
+              info: "Host mirrored AOSP & OEM vendor repos with topic grouping",
+              desc: "Gerrit hosts the OEM's internal AOSP mirror and proprietary vehicle HAL repositories, allowing engineers to link cross-repo changes together under a single submission topic.",
+              code: [
+                "repo init -u https://gerrit.horizon.internal/platform/manifest",
+                "# Supports atomic cross-repo topic submission"
+              ],
+              tool: "Gerrit + Repo Tool", layer: "L4 Code & IDE", impact: "Built for Android-scale codebases"
+            },
+            {
+              title: "PATCHSET CL PUSH",
+              sub: "Upload Change List (CL) for line-by-line review",
+              from: "dev", to: "ger", type: "trigger", time: "0.55s", metric: "CL #4821",
+              pill: "CL PUSH", badge: "PATCHSET 1", comp: "Git / Gerrit",
+              info: "Push commit to refs/for/main creating reviewable CL",
+              desc: "Developers push changes to refs/for/main (or via repo upload). Gerrit creates an immutable patchset revision so reviewers can inspect diffs cleanly across iterations.",
+              code: [
+                "git push origin HEAD:refs/for/main",
+                "# Creates Change-Id: I9f3c2a... (Patchset 1)"
+              ],
+              tool: "Gerrit CL", layer: "L4 Code & IDE", impact: "Clean linear commit history"
+            },
+            {
+              title: "KEYCLOAK OAUTH2 SSO GROUPS",
+              sub: "Centralized RBAC for Code-Review & Submit votes",
+              from: "kc", to: "ger", type: "infra", time: "1.15s", metric: "OIDC SSO",
+              pill: "OIDC AUTH", badge: "RBAC", comp: "Keycloak",
+              info: "Map corporate IdP groups to Gerrit Maintainer/Reviewer roles",
+              desc: "Keycloak enforces Single Sign-On and maps corporate directory groups into Gerrit ACLs — controlling who can vote Code-Review +2 or submit to release branches.",
+              code: [
+                "auth.type = OAUTH",
+                "keycloak_groups: [\"sdv-maintainers\", \"sdv-developers\"]"
+              ],
+              tool: "Keycloak OAuth2", layer: "L4 Code & IDE", impact: "Unified enterprise governance"
+            },
+            {
+              title: "CI WEBHOOK TRIGGER",
+              sub: "Automatic pre-submit build & Verified +1 gating",
+              from: "ger", to: "ci", type: "build", time: "1.80s", metric: "Verified +1",
+              pill: "WEBHOOK", badge: "PRE-SUBMIT", comp: "Gerrit / CI",
+              info: "Emit patchset-created event to Jenkins & Argo Workflows",
+              desc: "The moment a patchset lands, Gerrit fires a webhook to Jenkins and Argo Workflows. Once ABFS compilation and Cuttlefish CTS pass, CI votes Verified +1 to unlock merge.",
+              code: [
+                "event: \"patchset-created\"",
+                "ci_vote: \"Verified +1 (Build + Cuttlefish CTS Passed)\""
+              ],
+              tool: "Gerrit Webhooks", layer: "L4/L5 Code & CI", impact: "Prevents broken mainline builds"
+            }
+          ]
+        },
+
+        {
+          id: "workstations",
+          code: "WORKSTATIONS",
+          title: "Cloud Workstations & Portal",
+          cat: "BUILD",
+          layers: [4],
+          repoPath: "terraform/modules/workstations/ · tools/horizon/",
+          keyTools: "Horizon Developer Portal, Horizon CLI, Cloud Workstations, ASfP",
+          purpose: "Ephemeral, browser-accessible high-power cloud IDEs",
+          overviewP1: "Provisioning high-spec laptops for AOSP development is expensive, slow, and exposes proprietary vehicle IP. Horizon SDV replaces local dev machines with Google Cloud Workstations managed through the Horizon Developer Portal and CLI.",
+          overviewP2: "Pre-built container images ship with Android Studio for Platform (ASfP), Code OSS, and ABFS client mounts — with per-workstation locking, start/stop lifecycle controls, and remote browser or local IDE attach.",
+          nodes: [
+            { id: "portal", kind: "laptop", x: 140, y: 205, label: "Dev Portal & CLI", sub: "horizon CLI" },
+            { id: "img", kind: "server", x: 380, y: 115, label: "AAOS IDE Image", sub: "ASfP + Code OSS" },
+            { id: "cws", kind: "cloud", x: 540, y: 245, label: "Cloud Workstation", sub: "VPC Isolated" },
+            { id: "ide", kind: "cockpit", x: 830, y: 205, label: "Browser / Remote", sub: "Zero Local IP" }
+          ],
+          edges: [
+            { from: "portal", to: "img" },
+            { from: "img", to: "cws" },
+            { from: "portal", to: "cws" },
+            { from: "cws", to: "ide" }
+          ],
+          steps: [
+            {
+              title: "DEVELOPER PORTAL & CLI",
+              sub: "Unified web dashboard & downloadable Horizon CLI",
+              from: "portal", to: "cws", type: "trigger", time: "0.00s", metric: "1-Click",
+              pill: "PORTAL UI", badge: "SELF-SERVICE", comp: "Dev Portal",
+              info: "Browse SDV services, download CLI & manage workstations",
+              desc: "Engineers sign into the Horizon Developer Portal via Keycloak SSO to access all platform endpoints, download the Go-based Horizon CLI, and provision personal Cloud Workstations on demand.",
+              code: [
+                "# Launch from Portal UI or Horizon CLI:",
+                "horizon workstation list",
+                "horizon workstation start my-aaos-dev"
+              ],
+              tool: "Horizon Portal & CLI", layer: "L4 Code & IDE", impact: "Frictionless developer onboarding"
+            },
+            {
+              title: "PRE-BUILT AAOS IMAGES",
+              sub: "Containerized ASfP, Code OSS & ABFS tooling",
+              from: "portal", to: "img", type: "build", time: "0.55s", metric: "ASfP Ready",
+              pill: "CWS IMAGE", badge: "PRE-BAKED", comp: "Artifact Reg",
+              info: "Pull custom workstation image with ASfP, SDKs & ABFS",
+              desc: "Automated CI jobs build and publish standardized workstation container images containing Android Studio for Platform (ASfP), Code OSS, ADB, and abfs-client — eliminating days of manual SDK setup.",
+              code: [
+                "image: \"us-docker.pkg.dev/horizon/cws/aaos-asfp:latest\"",
+                "preinstalled: [\"ASfP\", \"Code OSS\", \"abfs-client\", \"adb\"]"
+              ],
+              tool: "cws-image-build", layer: "L4 Code & IDE", impact: "Identical dev environment for all"
+            },
+            {
+              title: "PER-WORKSTATION LOCKING",
+              sub: "Safe start/stop lifecycle & auto-idle cost control",
+              from: "img", to: "cws", type: "infra", time: "1.15s", metric: "Auto-Stop",
+              pill: "START/LOCK", badge: "FINOPS", comp: "Cloud WS",
+              info: "Enforce per-user locking & hibernate idle compute",
+              desc: "Workstations enforce per-user locking so start/stop operations never collide, persist home directories on regional disks, and automatically shut down compute after inactivity.",
+              code: [
+                "workstation_lifecycle:",
+                "  locking: \"Per-workstation mutex on start/stop\"",
+                "  idle_timeout: \"2h -> auto-stop compute, keep disk\""
+              ],
+              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Cuts idle cloud spend"
+            },
+            {
+              title: "BROWSER / REMOTE IDE ATTACH",
+              sub: "Zero proprietary source code on local laptops",
+              from: "cws", to: "ide", type: "trigger", time: "1.80s", metric: "VPC Only",
+              pill: "HTTPS / SSH", badge: "IP SECURE", comp: "Browser IDE",
+              info: "Attach via browser Code OSS or JetBrains Gateway / SSH",
+              desc: "Developers code directly in the browser or attach their local IDE over an encrypted tunnel. All OEM vehicle source code remains strictly inside the private Google Cloud VPC.",
+              code: [
+                "access_modes: [\"Browser Code OSS\", \"SSH Tunnel\", \"ASfP Remote\"]",
+                "ip_protection: \"Zero source code stored on endpoint laptop\""
+              ],
+              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Safe global Tier-1 collaboration"
+            }
+          ]
+        },
+
+        {
+          id: "ci-pipelines",
+          code: "CI PIPELINES",
+          title: "Jenkins & Argo Workflows",
+          cat: "BUILD",
+          layers: [5],
+          repoPath: "workloads/ · gitops/apps/jenkins/ · argo-workflows/",
+          keyTools: "Argo Workflows, Argo Events, Jenkins, Artifact Registry, GCS",
+          purpose: "Dual cloud-native CI engines on ephemeral GKE runners",
+          overviewP1: "Horizon SDV supports both Kubernetes-native Argo Workflows (WorkflowTemplate + Event Sensors) and declarative Jenkins-as-Code (sdv-cloud-ws-cluster) so automotive teams can adopt modern DAG pipelines while reusing existing Jenkinsfiles.",
+          overviewP2: "Both engines run builds on ephemeral, autoscaled GKE pods backed by ABFS, publishing signed AAOS images, OpenBSW binaries, and container artifacts to Artifact Registry and GCS.",
+          nodes: [
+            { id: "evt", kind: "server", x: 135, y: 205, label: "Event Sensor", sub: "Gerrit / GitHub" },
+            { id: "argo", kind: "cloud", x: 380, y: 120, label: "Argo Workflows", sub: "WorkflowTemplate" },
+            { id: "jenk", kind: "rack", x: 380, y: 290, label: "Jenkins Cluster", sub: "sdv-cloud-ws" },
+            { id: "pod", kind: "server", x: 635, y: 205, label: "GKE Build Pod", sub: "Ephemeral + ABFS" },
+            { id: "art", kind: "db", x: 855, y: 205, label: "GCS & Registry", sub: "Signed Artifacts" }
+          ],
+          edges: [
+            { from: "evt", to: "argo" },
+            { from: "evt", to: "jenk" },
+            { from: "argo", to: "pod" },
+            { from: "jenk", to: "pod" },
+            { from: "pod", to: "art" }
+          ],
+          steps: [
+            {
+              title: "EVENT-DRIVEN ARGO WORKFLOWS",
+              sub: "WorkflowTemplate + Sensor DAG pipelines",
+              from: "evt", to: "argo", type: "trigger", time: "0.00s", metric: "K8s DAG",
+              pill: "ARGO SENSOR", badge: "EVENT-DRIVEN", comp: "Argo Events",
+              info: "Sensor triggers aaos-builder-abfs WorkflowTemplate",
+              desc: "Argo Events sensors receive Gerrit or GitHub webhooks and launch Kubernetes-native Argo Workflows where every build and test step executes as an isolated container in a parallel DAG.",
+              code: [
+                "apiVersion: argoproj.io/v1alpha1",
+                "kind: Workflow",
+                "spec: { workflowTemplateRef: { name: \"aaos-builder-abfs\" } }"
+              ],
+              tool: "Argo Workflows", layer: "L5 Build & ABFS", impact: "Lightweight YAML-native CI"
+            },
+            {
+              title: "JENKINS SDV-CLOUD-WS INTEGRATION",
+              sub: "Declarative JCasC & modular SEED_WORKLOAD jobs",
+              from: "evt", to: "jenk", type: "build", time: "0.55s", metric: "JCasC",
+              pill: "SEED JOBS", badge: "JENKINS", comp: "Jenkins",
+              info: "Auto-seed android, openbsw & workstation pipelines",
+              desc: "For teams with existing Groovy Jenkinsfiles, Horizon deploys Jenkins-as-Code integrated with sdv-cloud-ws-cluster, automatically seeding android, openbsw, and cloud-workstations jobs.",
+              code: [
+                "SEED_WORKLOAD: \"android,openbsw,cloud-workstations\"",
+                "cluster: \"sdv-cloud-ws-cluster (Keycloak OIDC)\""
+              ],
+              tool: "Jenkins on GKE", layer: "L5 Build & ABFS", impact: "Seamless enterprise CI reuse"
+            },
+            {
+              title: "EPHEMERAL GKE BUILD RUNNERS",
+              sub: "Clean-room pods spin up with ABFS & tear down",
+              from: "argo", to: "pod", type: "build", time: "1.20s", metric: "32 vCPU",
+              pill: "BUILD POD", badge: "CLEAN ROOM", comp: "GKE Runner",
+              info: "Spawn 32-vCPU ephemeral pod with ABFS FUSE attached",
+              desc: "Every build runs inside a fresh, immutable Kubernetes pod mounted with ABFS FUSE — guaranteeing zero cross-build contamination and instant scale-to-zero once compilation completes.",
+              code: [
+                "resources:",
+                "  requests: { cpu: \"32\", memory: \"128Gi\" }",
+                "  lifecycle: \"ephemeral (deleted on exit)\""
+              ],
+              tool: "GKE Ephemeral Agents", layer: "L5 Build & ABFS", impact: "Zero stale build state"
+            },
+            {
+              title: "ARTIFACT REGISTRY & GCS",
+              sub: "Publish AAOS images, OpenBSW & SBOMs",
+              from: "pod", to: "art", type: "infra", time: "1.85s", metric: "Published",
+              pill: "GCS PUSH", badge: "ARTIFACTS", comp: "GCS / Registry",
+              info: "Archive signed AAOS images & trigger downstream tests",
+              desc: "Compiled AAOS system images, OpenBSW binaries, and container images are pushed to Google Cloud Storage and Artifact Registry, immediately triggering Cuttlefish and MTK Connect validation.",
+              code: [
+                "gsutil cp out/dist/aaos-img.zip gs://horizon-artifacts/builds/",
+                "# Triggers downstream Cuttlefish CTS & MTK Connect HIL"
+              ],
+              tool: "Artifact Registry & GCS", layer: "L5 Build & ABFS", impact: "Traceable release artifacts"
+            }
+          ]
+        },
+
+        /* -------------------- TEST & AI (4) -------------------- */
+        {
+          id: "cuttlefish",
+          code: "CUTTLEFISH",
+          title: "Virtual Android Devices",
+          cat: "TEST & AI",
+          layers: [6],
+          repoPath: "workloads/android/cuttlefish/",
+          keyTools: "Cuttlefish CVD, Nested Virtualization, VHAL, Tradefed CTS/VTS",
+          purpose: "Scalable cloud digital twins for AAOS compliance testing",
+          overviewP1: "Cuttlefish is Google's configurable virtual Android device. In Horizon SDV, Cuttlefish runs at scale on GKE nested-virtualization nodes, allowing every pull request to boot its own full AAOS IVI and instrument cluster in the cloud.",
+          overviewP2: "Engineers and automated pipelines inject virtual Vehicle HAL (VHAL) signals — speed, gear, HVAC, EV battery — and execute headless CTS and VTS compliance suites in parallel.",
+          nodes: [
+            { id: "img", kind: "db", x: 135, y: 205, label: "AAOS Image", sub: "GCS Artifact" },
+            { id: "cvd", kind: "cockpit", x: 390, y: 205, label: "Cuttlefish CVD", sub: "Nested Virt GKE" },
+            { id: "vhal", kind: "bus", x: 645, y: 120, label: "Virtual VHAL", sub: "Sensors & CAN" },
+            { id: "cts", kind: "server", x: 645, y: 290, label: "Tradefed CTS/VTS", sub: "Headless Suites" }
+          ],
+          edges: [
+            { from: "img", to: "cvd" },
+            { from: "cvd", to: "vhal" },
+            { from: "cvd", to: "cts" }
+          ],
+          steps: [
+            {
+              title: "CLOUD-HOSTED AAOS VIRTUAL DEVICES",
+              sub: "Boot full AAOS IVI & AOSP images on demand",
+              from: "img", to: "cvd", type: "infra", time: "0.00s", metric: "Boot < 45s",
+              pill: "CVD CREATE", badge: "AAOS IVI", comp: "Cuttlefish",
+              info: "Download AAOS build & launch Cuttlefish virtual device",
+              desc: "CI downloads the freshly built AAOS image from GCS and boots a Cuttlefish Virtual Device (CVD) with full automotive infotainment and instrument cluster displays.",
+              code: [
+                "cvd create --system_image_dir=/artifacts/aaos \\",
+                "  --display0=width=1920,height=1080,dpi=160"
+              ],
+              tool: "Cuttlefish CVD", layer: "L6 Virtual Test", impact: "Infinite virtual head units"
+            },
+            {
+              title: "NESTED VIRTUALIZATION ON GKE",
+              sub: "Hardware-accelerated KVM inside cloud runners",
+              from: "cvd", to: "vhal", type: "infra", time: "0.60s", metric: "KVM Accel",
+              pill: "NESTED KVM", badge: "NESTED VIRT", comp: "GKE / KVM",
+              info: "Run near-native ARM64/x86_64 virtualization on GKE",
+              desc: "Dedicated GKE node pools expose /dev/kvm via nested virtualization so Cuttlefish instances run at near-native speed with GPU-accelerated rendering.",
+              code: [
+                "nodeSelector: { cloud.google.com/nested-virt: \"true\" }",
+                "acceleration: \"KVM + SwiftShader / VirtIO-GPU\""
+              ],
+              tool: "GKE Nested Virt", layer: "L6 Virtual Test", impact: "Fast, reliable cloud emulation"
+            },
+            {
+              title: "VIRTUAL VHAL & SENSOR INJECTION",
+              sub: "Simulate vehicle speed, gear, HVAC & EV telemetry",
+              from: "vhal", to: "cvd", type: "test", time: "1.20s", metric: "VHAL API",
+              pill: "VHAL INJECT", badge: "SENSORS", comp: "Vehicle HAL",
+              info: "Inject synthetic vehicle properties into AAOS CarService",
+              desc: "Automated tests inject real-time Vehicle HAL properties (PERF_VEHICLE_SPEED, GEAR_SELECTION, HVAC_TEMPERATURE_SET) to verify cockpit UI and driver-distraction rules without a physical car.",
+              code: [
+                "adb shell dumpsys android.hardware.automotive.vehicle.IVehicle/default \\",
+                "  --set 291504647 0 65.0  # Simulate 65 km/h speed"
+              ],
+              tool: "Virtual VHAL", layer: "L6 Virtual Test", impact: "Repeatable vehicle state tests"
+            },
+            {
+              title: "AUTOMATED HEADLESS CTS / VTS",
+              sub: "Parallel Android compliance gating on every CL",
+              from: "cvd", to: "cts", type: "test", time: "1.85s", metric: "CTS Pass",
+              pill: "CTS / VTS", badge: "COMPLIANCE", comp: "Tradefed",
+              info: "Execute CtsCarTestCases & VTS suites across parallel CVDs",
+              desc: "Tradefed connects over ADB to run Android Compatibility Test Suite (CTS) and Vendor Test Suite (VTS) in parallel across multiple Cuttlefish instances, publishing XML reports to CI.",
+              code: [
+                "cts-tradefed run commandAndExit cts \\",
+                "  --module CtsCarTestCases --serial 127.0.0.1:6520"
+              ],
+              tool: "Tradefed CTS/VTS", layer: "L6 Virtual Test", impact: "Continuous Android certification"
+            }
+          ]
+        },
+
+        {
+          id: "mtk-connect",
+          code: "MTK CONNECT",
+          title: "Device Farm & Streaming",
+          cat: "TEST & AI",
+          layers: [6],
+          repoPath: "third_party/accenture/mtk-connect/",
+          keyTools: "MTK Connect v1.13.0, WebRTC, WAMP Router, Remote ADB",
+          purpose: "Unified virtual Cuttlefish + physical HIL device farm",
+          overviewP1: "Accenture's MTK Connect (v1.13.0) bridges cloud CI/CD with both virtual Cuttlefish devices and physical Hardware-in-the-Loop (HIL) automotive benches. Its microservices architecture includes router, authenticator, wamprouter, devices, and portal.",
+          overviewP2: "Engineers reserve devices from a single web UI, interact with live automotive displays over low-latency WebRTC streaming, and attach remote ADB sessions directly from their Cloud Workstation.",
+          nodes: [
+            { id: "portal", kind: "laptop", x: 135, y: 205, label: "MTK Portal", sub: "v1.13.0 Web UI" },
+            { id: "core", kind: "cloud", x: 390, y: 205, label: "MTK Core", sub: "Router / Auth / WAMP" },
+            { id: "virt", kind: "cockpit", x: 660, y: 115, label: "Cuttlefish Pool", sub: "Virtual AAOS" },
+            { id: "hil", kind: "rack", x: 660, y: 295, label: "Physical HIL", sub: "OEM SoC Bench" }
+          ],
+          edges: [
+            { from: "portal", to: "core" },
+            { from: "core", to: "virt" },
+            { from: "core", to: "hil" }
+          ],
+          steps: [
+            {
+              title: "MTK CONNECT V1.13.0 STACK",
+              sub: "Router, authenticator, wamprouter, devices & portal",
+              from: "portal", to: "core", type: "infra", time: "0.00s", metric: "v1.13.0",
+              pill: "MTK STACK", badge: "5 SERVICES", comp: "MTK Connect",
+              info: "Deploy MTK microservices on GKE with Keycloak SSO",
+              desc: "Deployed via GitOps from third_party/accenture/mtk-connect/, MTK Connect runs five coordinated services — router, authenticator, wamprouter, devices, and portal — protected by Keycloak SSO.",
+              code: [
+                "mtk_connect_v1_13_0:",
+                "  services: [\"router\", \"authenticator\", \"wamprouter\", \"devices\", \"portal\"]"
+              ],
+              tool: "MTK Connect v1.13.0", layer: "L6 Virtual Test", impact: "Enterprise device farm management"
+            },
+            {
+              title: "VIRTUAL & PHYSICAL HIL REGISTRATION",
+              sub: "Unified pool for Cuttlefish VMs & real ECU benches",
+              from: "core", to: "hil", type: "infra", time: "0.60s", metric: "Hybrid Farm",
+              pill: "REGISTER", badge: "VIRTUAL + HIL", comp: "Device Pool",
+              info: "Register cloud Cuttlefish & remote lab SoC benches",
+              desc: "Both cloud-hosted Cuttlefish virtual devices and physical automotive head units in OEM labs register into the same MTK Connect inventory, enabling seamless promotion from virtual to HIL testing.",
+              code: [
+                "device_pools:",
+                "  - \"cuttlefish-aaos-15\" (cloud virtual)",
+                "  - \"oem-soc-bench-04\" (physical HIL via mTLS bridge)"
+              ],
+              tool: "MTK Device Registry", layer: "L6 Virtual Test", impact: "Maximizes physical bench utilization"
+            },
+            {
+              title: "WEBRTC BROWSER STREAMING",
+              sub: "Low-latency interactive touchscreen & audio in browser",
+              from: "virt", to: "portal", type: "test", time: "1.20s", metric: "WebRTC 60fps",
+              pill: "WEBRTC", badge: "LIVE STREAM", comp: "MTK Portal",
+              info: "Stream live IVI screen & touch input over WebRTC",
+              desc: "Developers click any reserved virtual or physical device in the MTK Connect portal to stream its live cockpit display at 60fps over WebRTC with full touch, rotary, and audio interaction.",
+              code: [
+                "streaming_protocol: \"WebRTC (low-latency video + touch)\"",
+                "browser_access: \"Zero local plugins required\""
+              ],
+              tool: "WebRTC Streaming", layer: "L6 Virtual Test", impact: "Remote global bench debugging"
+            },
+            {
+              title: "REMOTE ADB & DEBUGGING",
+              sub: "Attach adb & logcat directly from Cloud Workstations",
+              from: "core", to: "virt", type: "test", time: "1.85s", metric: "Remote ADB",
+              pill: "REMOTE ADB", badge: "DEBUGGING", comp: "MTK / ADB",
+              info: "Tunnel ADB commands to reserved virtual or physical target",
+              desc: "MTK Connect brokers secure remote ADB connections so engineers can run adb logcat, install APKs, and step through Android Studio debuggers against remote lab hardware.",
+              code: [
+                "adb connect mtk-connect.horizon.internal:5555",
+                "adb logcat -s CarService:V"
+              ],
+              tool: "Remote ADB Bridge", layer: "L6 Virtual Test", impact: "Local-like debugging on remote HIL"
+            }
+          ]
+        },
+
+        {
+          id: "remotive",
+          code: "REMOTIVE",
+          title: "Rest of SDV (Vehicle as Code)",
+          cat: "TEST & AI",
+          layers: [6],
+          repoPath: "workloads/openbsw/ · third_party/remotivelabs/",
+          keyTools: "RemotiveTopology, RemotiveStudio, RemotiveCar, Eclipse OpenBSW",
+          purpose: "Virtualized E/E architecture & non-Android ECU testing",
+          overviewP1: "A modern Software-Defined Vehicle is far more than an Android infotainment screen. Horizon SDV's 'Rest of SDV' stream integrates RemotiveLabs to run virtualized E/E architectures as code alongside Eclipse OpenBSW embedded controllers.",
+          overviewP2: "RemotiveTopology connects non-Android compute nodes and virtual ECUs over simulated CAN and Ethernet buses, while RemotiveStudio plots live signals and RemotiveCar enables full-vehicle system-of-systems testing.",
+          nodes: [
+            { id: "topo", kind: "bus", x: 140, y: 205, label: "RemotiveTopology", sub: "E/E as Code" },
+            { id: "bsw", kind: "server", x: 390, y: 115, label: "Eclipse OpenBSW", sub: "C++ Embedded vECU" },
+            { id: "studio", kind: "cockpit", x: 645, y: 205, label: "RemotiveStudio", sub: "CAN / Eth Plots" },
+            { id: "car", kind: "cloud", x: 855, y: 205, label: "RemotiveCar", sub: "System-of-Systems" }
+          ],
+          edges: [
+            { from: "topo", to: "bsw" },
+            { from: "bsw", to: "studio" },
+            { from: "topo", to: "studio" },
+            { from: "studio", to: "car" }
+          ],
+          steps: [
+            {
+              title: "REMOTIVETOPOLOGY (E/E AS CODE)",
+              sub: "Define virtual vehicle buses & ECUs declaratively",
+              from: "topo", to: "bsw", type: "infra", time: "0.00s", metric: "E/E YAML",
+              pill: "TOPOLOGY", badge: "VEHICLE CODE", comp: "RemotiveTopology",
+              info: "Boot virtualized CAN, LIN & SOME/IP vehicle topology",
+              desc: "RemotiveTopology lets engineers define the vehicle's E/E network — ECUs, gateways, CAN frames, and Automotive Ethernet — as version-controlled code that boots in seconds in CI.",
+              code: [
+                "topology: \"sdv-zone-architecture.yaml\"",
+                "buses: [\"CAN-FD-Body\", \"CAN-Powertrain\", \"SOME/IP-Eth\"]"
+              ],
+              tool: "RemotiveTopology", layer: "L6 Virtual Test", impact: "Reproducible virtual E/E labs"
+            },
+            {
+              title: "NON-ANDROID & ECLIPSE OPENBSW",
+              sub: "Connect C++ embedded controllers to the virtual bus",
+              from: "bsw", to: "studio", type: "build", time: "0.60s", metric: "OpenBSW C++",
+              pill: "OPENBSW", badge: "EMBEDDED ECU", comp: "Eclipse OpenBSW",
+              info: "Run containerized Eclipse OpenBSW virtual ECU nodes",
+              desc: "Containerized Eclipse OpenBSW C++ Basic Software nodes compile in CI and attach directly to RemotiveTopology, exchanging real-time signals with AAOS Cuttlefish.",
+              code: [
+                "workload: \"workloads/openbsw/\"",
+                "compiler: \"CMake + Ninja (POSIX vECU & ARM Cortex-R)\""
+              ],
+              tool: "Eclipse OpenBSW", layer: "L6 Virtual Test", impact: "Unifies embedded & IVI teams"
+            },
+            {
+              title: "LIVE CAN / ETHERNET SIGNAL PLOTS",
+              sub: "Inspect & inject vehicle signals in RemotiveStudio",
+              from: "topo", to: "studio", type: "test", time: "1.20s", metric: "Live Signals",
+              pill: "CAN / ETH", badge: "SIGNAL PLOT", comp: "RemotiveStudio",
+              info: "Visualize live DBC/ARXML signal traces in browser",
+              desc: "RemotiveStudio streams real-time CAN and Automotive Ethernet signals into interactive browser plots, allowing developers to replay recorded drive cycles and debug bus timing.",
+              code: [
+                "remotive_studio:",
+                "  signals: [\"VehicleSpeed\", \"BatterySOC\", \"BrakePressure\"]",
+                "  playback: \"Recorded drive-cycle replay\""
+              ],
+              tool: "RemotiveStudio", layer: "L6 Virtual Test", impact: "Instant bus observability"
+            },
+            {
+              title: "REMOTIVECAR SYSTEM-OF-SYSTEMS",
+              sub: "End-to-end full-vehicle integration testing",
+              from: "studio", to: "car", type: "test", time: "1.85s", metric: "Full Vehicle",
+              pill: "REMOTIVECAR", badge: "SYS-OF-SYS", comp: "RemotiveCar",
+              info: "Validate AAOS cockpit + OpenBSW ECUs together as one car",
+              desc: "RemotiveCar ties AAOS infotainment, cloud backends, and embedded OpenBSW controllers into a single virtual vehicle so OEMs can run end-to-end feature tests before building a prototype car.",
+              code: [
+                "system_of_systems:",
+                "  nodes: [\"AAOS Cuttlefish\", \"OpenBSW vECU\", \"Cloud Telemetry\"]"
+              ],
+              tool: "RemotiveCar", layer: "L6 Virtual Test", impact: "Full-vehicle CI before hardware"
+            }
+          ]
+        },
+
+        {
+          id: "agentic-ai",
+          code: "AGENTIC AI",
+          title: "Gemini, Antigravity & Observability",
+          cat: "TEST & AI",
+          layers: [7],
+          repoPath: "gitops/apps/mcp-gateway/ · observability/",
+          keyTools: "MCP Gateway Registry, Gemini, Antigravity, Grafana, Headlamp",
+          purpose: "Governed read-only AI failure triage & cluster observability",
+          overviewP1: "Horizon SDV Release 5.0.0+ introduces governed Agentic AI directly into the SDV CI/CD loop. The MCP Gateway Registry exposes build logs, commit diffs, and test reports to Gemini and Antigravity triage agents under strict Keycloak RBAC.",
+          overviewP2: "AI agents operate under strict read-only guardrails (no shell execution, no deletions — proposals only), while Grafana, Prometheus, and Headlamp provide real-time cluster and ABFS observability.",
+          nodes: [
+            { id: "ci", kind: "rack", x: 135, y: 205, label: "Failed CI / Test", sub: "Logs & Diffs" },
+            { id: "mcp", kind: "server", x: 385, y: 205, label: "MCP Gateway", sub: "Tool Registry" },
+            { id: "ai", kind: "ai", x: 635, y: 120, label: "Gemini / Antigravity", sub: "Read-Only Agent" },
+            { id: "obs", kind: "cockpit", x: 635, y: 290, label: "Grafana + Headlamp", sub: "SSO Observability" }
+          ],
+          edges: [
+            { from: "ci", to: "mcp" },
+            { from: "mcp", to: "ai" },
+            { from: "ci", to: "obs" }
+          ],
+          steps: [
+            {
+              title: "MCP GATEWAY REGISTRY",
+              sub: "Safely expose CI, Git & K8s tools to AI agents",
+              from: "ci", to: "mcp", type: "infra", time: "0.00s", metric: "MCP Policy",
+              pill: "MCP REGISTRY", badge: "GOVERNED", comp: "MCP Gateway",
+              info: "Authorize AI tool calls via Keycloak RBAC & audit logs",
+              desc: "Instead of giving AI raw credentials, the MCP Gateway Registry provides a governed catalog of Model Context Protocol tools (fetch build log, read diff, parse CTS XML) enforced by Keycloak RBAC.",
+              code: [
+                "mcp_gateway_registry:",
+                "  tools: [\"ci_get_logs\", \"git_read_diff\", \"cts_parse_xml\"]",
+                "  auth: \"Keycloak OIDC + full audit trail\""
+              ],
+              tool: "MCP Gateway Registry", layer: "L7 Agentic AI", impact: "Enterprise-safe AI tool access"
+            },
+            {
+              title: "GEMINI & ANTIGRAVITY TRIAGE",
+              sub: "Rel 5.0.0+ automated root-cause failure analysis",
+              from: "mcp", to: "ai", type: "test", time: "0.60s", metric: "Auto-Triage",
+              pill: "GEMINI AI", badge: "ROOT CAUSE", comp: "Gemini / AGY",
+              info: "Correlate compiler errors, SELinux AVC & CL diffs",
+              desc: "When an AAOS or OpenBSW build fails, the Gemini/Antigravity agent retrieves the error trace and recent commit diff via MCP, pinpointing the exact root cause in seconds.",
+              code: [
+                "triage_result:",
+                "  root_cause: \"Missing AIDL v3 permission in Vehicle HAL\"",
+                "  confidence: \"0.96\""
+              ],
+              tool: "Gemini + Antigravity", layer: "L7 Agentic AI", impact: "Slashes debug investigation time"
+            },
+            {
+              title: "STRICT READ-ONLY GUARDRAILS",
+              sub: "No shell execution or deletes — proposals only",
+              from: "ai", to: "mcp", type: "test", time: "1.20s", metric: "Read-Only",
+              pill: "GUARDRAILS", badge: "SAFE MODE", comp: "AI Sandbox",
+              info: "Block destructive actions; output human-reviewed patch diffs",
+              desc: "By design, the triage agent runs in strict read-only mode: it cannot execute arbitrary shell commands, delete resources, or push code. It outputs a reviewable patch proposal for the engineer.",
+              code: [
+                "guardrails:",
+                "  shell_exec: false",
+                "  repo_write: false",
+                "  output: \"Human-reviewed patch proposal\""
+              ],
+              tool: "Read-Only AI Sandbox", layer: "L7 Agentic AI", impact: "Zero risk of autonomous breakage"
+            },
+            {
+              title: "GRAFANA, HEADLAMP & KEYCLOAK SSO",
+              sub: "Unified cluster, ABFS & CI observability",
+              from: "ci", to: "obs", type: "infra", time: "1.85s", metric: "Live Metrics",
+              pill: "OBSERVE", badge: "SSO DASH", comp: "Grafana / Headlamp",
+              info: "Monitor ABFS cache hits, build P95 & K8s pods via SSO",
+              desc: "Grafana + Prometheus track ABFS cache hit ratios, build durations, and GKE autoscaling costs, while Headlamp provides a Keycloak-authenticated Kubernetes UI for live pod inspection.",
+              code: [
+                "observability_stack:",
+                "  grafana: \"ABFS hit %, CI P95 build time, GKE FinOps\"",
+                "  headlamp: \"Keycloak-scoped Kubernetes web dashboard\""
+              ],
+              tool: "Grafana + Headlamp", layer: "L7 Agentic AI", impact: "Full operational visibility"
+            }
+          ]
+        }
+      ];
+
+      /* =========================================================================
+         APPLICATION STATE
+         ========================================================================= */
+      var state = {
+        modIdx: 0,
+        stepIdx: 0, // 0 = Module Overview, 1..N = Active Step
+        view: "arch", // "arch" | "seq"
+        cat: "ALL",
+        search: "",
+        playing: false,
+        playTimer: null,
+        animFrame: null,
+        visited: {} // { modId: [1, 2, ...] }
+      };
+
+      /* =========================================================================
+         INITIALIZATION
+         ========================================================================= */
+      function init() {
+        try {
+          var savedVisited = safeStorage.get("horizon_sdv_pe_visited", "{}");
+          var parsed = JSON.parse(savedVisited);
+          if (parsed && typeof parsed === "object") state.visited = parsed;
+        } catch (e) {
+          state.visited = {};
+        }
+
+        try {
+          var savedTheme = safeStorage.get("horizon_sdv_pe_theme", "light");
+          document.documentElement.setAttribute("data-theme", savedTheme);
+          updateThemeBtn(savedTheme);
+
+          var searchEl = document.getElementById("searchInput");
+          if (searchEl) {
+            searchEl.addEventListener("input", function (e) {
+              state.search = e.target.value.trim().toLowerCase();
+              renderSidebar();
+            });
+          }
+
+          document.addEventListener("keydown", function (e) {
+            var tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+            if (tag === "INPUT" || tag === "TEXTAREA") return;
+            if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+            else if (e.code === "ArrowRight") { e.preventDefault(); stepForward(); }
+            else if (e.code === "ArrowLeft") { e.preventDefault(); stepBackward(); }
+            else if (e.key === "r" || e.key === "R") { e.preventDefault(); resetFlow(); }
+            else if (e.key === "v" || e.key === "V") { e.preventDefault(); setView(state.view === "arch" ? "seq" : "arch"); }
+          });
+
+          renderLayerBoxes();
+          renderCatTabs();
+          renderAll();
+        } catch (err) {
+          var wrap = document.getElementById("stageCanvasWrap");
+          if (wrap) {
+            wrap.innerHTML = '<div style="padding:20px;font-family:monospace;color:#dc2626;">Error initializing app: ' + escapeHtml(String(err)) + '</div>';
+          }
+        }
+      }
+
+      /* =========================================================================
+         PROGRESS & COMPLETION HELPERS
+         ========================================================================= */
+      function markStepVisited(modId, stepNum) {
+        if (stepNum < 1) return;
+        if (!state.visited[modId]) state.visited[modId] = [];
+        if (state.visited[modId].indexOf(stepNum) === -1) {
+          state.visited[modId].push(stepNum);
+          safeStorage.set("horizon_sdv_pe_visited", JSON.stringify(state.visited));
+        }
+      }
+
+      function isModuleComplete(mod) {
+        var v = state.visited[mod.id] || [];
+        return v.length >= mod.steps.length;
+      }
+
+      function isStepVisited(modId, stepNum) {
+        var v = state.visited[modId] || [];
+        return v.indexOf(stepNum) !== -1;
+      }
+
+      function updateProgressHeader() {
+        var doneCount = 0;
+        for (var i = 0; i < MODULES.length; i++) {
+          if (isModuleComplete(MODULES[i])) doneCount++;
+        }
+        var total = MODULES.length;
+        var pct = Math.round((doneCount / total) * 100);
+        document.getElementById("progressPct").textContent = pct + "%";
+        document.getElementById("progressFill").style.width = pct + "%";
+        document.getElementById("progressSub").textContent = doneCount + "/" + total + " COMPLETE \u00b7 " + (total - doneCount) + " REMAINING";
+      }
+
+      /* =========================================================================
+         RENDER ALL REGIONS
+         ========================================================================= */
+      function renderAll() {
+        renderTopBar();
+        renderSidebar();
+        renderMainStage();
+        renderFlowTable();
+        renderRightPanel();
+        updateProgressHeader();
+        updatePlayButton();
+      }
+
+      function renderLayerBoxes() {
+        var boxWrap = document.getElementById("layerBoxes");
+        if (!boxWrap) return;
+        var html = "";
+        for (var l = 1; l <= 7; l++) {
+          html += '<button class="layer-box" data-layer="' + l + '" onclick="window.__jumpToLayer(' + l + ')" title="Layer ' + l + ': ' + LAYER_NAMES[l] + '">' + l + '</button>';
+        }
+        boxWrap.innerHTML = html;
+      }
+
+      function renderTopBar() {
+        var mod = MODULES[state.modIdx];
+        document.getElementById("topModTitle").textContent = mod.code + " \u2014 " + mod.title.toUpperCase();
+        var subText = mod.cat + " \u00b7 " + mod.steps.length + " STEPS";
+        if (state.stepIdx > 0) {
+          subText = "STEP " + state.stepIdx + " OF " + mod.steps.length + " \u00b7 " + mod.steps[state.stepIdx - 1].title;
+        }
+        document.getElementById("topModSub").textContent = subText;
+
+        var boxes = document.querySelectorAll("#layerBoxes .layer-box");
+        for (var i = 0; i < boxes.length; i++) {
+          var l = parseInt(boxes[i].getAttribute("data-layer"), 10);
+          boxes[i].classList.toggle("active", mod.layers.indexOf(l) !== -1);
+        }
+        var primaryLayer = mod.layers[0];
+        document.getElementById("layerNameTag").textContent = mod.layers.length > 1 ? "Multi-Layer" : LAYER_NAMES[primaryLayer];
+      }
+
+      /* =========================================================================
+         SIDEBAR: CATEGORY TABS & COLLAPSIBLE ACCORDION
+         ========================================================================= */
+      function renderCatTabs() {
+        var counts = { ALL: MODULES.length, CORE: 0, INFRA: 0, BUILD: 0, "TEST & AI": 0 };
+        MODULES.forEach(function (m) { counts[m.cat] = (counts[m.cat] || 0) + 1; });
+
+        var tabs = ["ALL", "CORE", "INFRA", "BUILD", "TEST & AI"];
+        var wrap = document.getElementById("catTabs");
+        wrap.innerHTML = tabs.map(function (t) {
+          return '<button class="cat-tab' + (state.cat === t ? ' active' : '') + '" onclick="window.__setCat(\'' + t + '\')">' + t + ' ' + counts[t] + '</button>';
+        }).join("");
+      }
+
+      function renderSidebar() {
+        var list = document.getElementById("moduleList");
+        if (!list) return;
+        var html = "";
+
+        MODULES.forEach(function (mod, idx) {
+          if (state.cat !== "ALL" && mod.cat !== state.cat) return;
+          if (state.search) {
+            var hay = (mod.code + " " + mod.title + " " + mod.keyTools + " " + mod.cat).toLowerCase();
+            if (hay.indexOf(state.search) === -1) return;
+          }
+
+          var isActive = idx === state.modIdx;
+          var isDone = isModuleComplete(mod);
+          var dotClass = isDone ? "status-dot done-dot" : (isActive ? "status-dot active-dot" : "status-dot");
+          var dotInner = isDone ? "&#10003;" : "";
+
+          html += '<div class="mod-accordion' + (isActive ? ' active' : '') + '">';
+          html += '<button class="mod-row-btn" onclick="window.__selectModule(' + idx + ')">';
+          html += '<span class="' + dotClass + '">' + dotInner + '</span>';
+          html += '<span class="mod-row-text"><span class="mod-code">' + escapeHtml(mod.code) + '</span><span class="mod-sub">' + escapeHtml(mod.title) + '</span></span>';
+          html += '<span class="mod-chevron">' + (isActive ? '&#9662;' : '&#9656;') + '</span>';
+          html += '</button>';
+
+          if (isActive) {
+            html += '<div class="step-sublist">';
+            mod.steps.forEach(function (st, sIdx) {
+              var sNum = sIdx + 1;
+              var stActive = state.stepIdx === sNum;
+              var stVisited = isStepVisited(mod.id, sNum);
+              var cls = "step-row-btn" + (stActive ? " active" : "") + (stVisited ? " visited" : "");
+              html += '<button class="' + cls + '" onclick="window.__goToStep(' + sNum + ')">';
+              html += '<span class="step-num-circle">' + (stVisited && !stActive ? '&#10003;' : sNum) + '</span>';
+              html += '<span><span class="step-row-title">' + escapeHtml(st.title) + '</span><span class="step-row-desc">' + escapeHtml(st.sub) + '</span></span>';
+              html += '</button>';
+            });
+            html += '</div>';
+          }
+          html += '</div>';
+        });
+
+        list.innerHTML = html || '<div style="padding:16px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);">No matching modules.</div>';
+      }
+
+      /* =========================================================================
+         CENTER STAGE: ISOMETRIC ARCHITECTURE SVG & UML SEQUENCE SVG
+         ========================================================================= */
+      function renderMainStage() {
+        var wrap = document.getElementById("stageCanvasWrap");
+        if (!wrap) return;
+        document.getElementById("btnViewArch").classList.toggle("active", state.view === "arch");
+        document.getElementById("btnViewSeq").classList.toggle("active", state.view === "seq");
+
+        var mod = MODULES[state.modIdx];
+        if (state.view === "arch") {
+          wrap.innerHTML = buildIsometricSVG(mod);
+          if (state.stepIdx > 0) {
+            animatePacketAlongStep(mod, mod.steps[state.stepIdx - 1]);
+          }
+        } else {
+          wrap.innerHTML = buildSequenceSVG(mod);
+        }
+      }
+
+      /* Isometric 3D Blueprint Node Shapes */
+      function drawIsoIcon(kind) {
+        if (kind === "laptop") {
+          return (
+            '<polygon points="-28,6 0,20 28,6 0,-8" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="-24,-18 4,-32 24,-22 -4,-8" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="-24,-18 -4,-8 -4,4 -24,-6" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.3" />' +
+            '<line x1="-14" y1="-13" x2="10" y2="-25" stroke="var(--iso-stroke)" stroke-width="1" opacity="0.6" />'
+          );
+        }
+        if (kind === "rack") {
+          return (
+            '<polygon points="0,-32 26,-19 0,-6 -26,-19" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="-26,-19 0,-6 0,24 -26,11" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="26,-19 0,-6 0,24 26,11" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<line x1="-20" y1="-8" x2="-6" y2="-1" stroke="var(--iso-stroke)" stroke-width="1.3" />' +
+            '<line x1="-20" y1="2" x2="-6" y2="9" stroke="var(--iso-stroke)" stroke-width="1.3" />' +
+            '<circle cx="14" cy="-3" r="2" fill="var(--emerald)" />' +
+            '<circle cx="14" cy="6" r="2" fill="var(--cobalt)" />'
+          );
+        }
+        if (kind === "db") {
+          return (
+            '<path d="M-24,-14 L-24,14 A24,11 0 0,0 24,14 L24,-14 Z" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<ellipse cx="0" cy="-14" rx="24" ry="11" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<path d="M-24,0 A24,11 0 0,0 24,0" fill="none" stroke="var(--iso-stroke)" stroke-width="1.2" opacity="0.7" />'
+          );
+        }
+        if (kind === "cloud") {
+          return (
+            '<polygon points="0,-28 32,-12 0,4 -32,-12" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="-32,-12 0,4 0,18 -32,2" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="32,-12 0,4 0,18 32,2" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<circle cx="0" cy="-12" r="5" fill="none" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<circle cx="0" cy="-12" r="2" fill="var(--cobalt)" />'
+          );
+        }
+        if (kind === "cockpit") {
+          return (
+            '<polygon points="-30,-16 30,-16 30,14 -30,14" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.6" rx="4" />' +
+            '<rect x="-24" y="-10" width="28" height="18" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.2" />' +
+            '<rect x="8" y="-10" width="16" height="18" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.2" />' +
+            '<line x1="-18" y1="-2" x2="-2" y2="-2" stroke="var(--emerald)" stroke-width="1.6" />' +
+            '<line x1="-18" y1="3" x2="-6" y2="3" stroke="var(--cobalt)" stroke-width="1.4" />'
+          );
+        }
+        if (kind === "bus") {
+          return (
+            '<polygon points="-30,-10 0,-24 30,-10 0,4" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="-30,-10 0,4 0,16 -30,2" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polygon points="30,-10 0,4 0,16 30,2" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+            '<polyline points="-14,-10 -4,-10 2,-15 8,-5 16,-10" fill="none" stroke="var(--amber)" stroke-width="1.8" />'
+          );
+        }
+        if (kind === "ai") {
+          return (
+            '<polygon points="0,-28 24,-14 24,14 0,28 -24,14 -24,-14" fill="var(--iso-top)" stroke="var(--purple)" stroke-width="1.8" />' +
+            '<polygon points="0,-16 14,-8 14,8 0,16 -14,8 -14,-8" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.3" />' +
+            '<circle cx="0" cy="0" r="4" fill="var(--purple)" />'
+          );
+        }
+        /* default: server */
+        return (
+          '<polygon points="0,-24 26,-11 0,2 -26,-11" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+          '<polygon points="-26,-11 0,2 0,18 -26,5" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+          '<polygon points="26,-11 0,2 0,18 26,5" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
+          '<circle cx="14" cy="4" r="2.2" fill="var(--emerald)" />'
+        );
+      }
+
+      function buildIsometricSVG(mod) {
+        var nodeMap = {};
+        mod.nodes.forEach(function (n) { nodeMap[n.id] = n; });
+
+        var activeStep = state.stepIdx > 0 ? mod.steps[state.stepIdx - 1] : null;
+        var activeColor = activeStep ? TYPE_COLORS[activeStep.type] : "var(--cobalt)";
+
+        var edgesHtml = mod.edges.map(function (e) {
+          var a = nodeMap[e.from];
+          var b = nodeMap[e.to];
+          if (!a || !b) return "";
+          var isAct = activeStep && ((activeStep.from === e.from && activeStep.to === e.to) || (activeStep.from === e.to && activeStep.to === e.from));
+          return '<line class="' + (isAct ? 'wire-active' : 'wire-base') + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '" style="' + (isAct ? 'stroke:' + activeColor : '') + '" />';
+        }).join("");
+
+        var nodesHtml = mod.nodes.map(function (n) {
+          var isActNode = activeStep && (activeStep.from === n.id || activeStep.to === n.id);
+          var cls = "iso-node" + (activeStep ? (isActNode ? " highlighted" : " dimmed") : "");
+          var badgeHtml = "";
+          if (activeStep && activeStep.to === n.id && activeStep.badge) {
+            badgeHtml =
+              '<g transform="translate(0, -48)">' +
+                '<rect x="-42" y="-11" width="84" height="18" rx="3" fill="' + activeColor + '" />' +
+                '<text x="0" y="1" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="#ffffff">' + escapeHtml(activeStep.badge) + '</text>' +
+              '</g>';
+          }
+          return (
+            '<g class="' + cls + '" transform="translate(' + n.x + ',' + n.y + ')">' +
+              '<ellipse class="iso-halo" cx="0" cy="4" rx="46" ry="30" />' +
+              '<ellipse cx="0" cy="24" rx="28" ry="10" fill="var(--iso-shadow)" />' +
+              drawIsoIcon(n.kind) +
+              badgeHtml +
+              '<text class="iso-label" x="0" y="45" text-anchor="middle">' + escapeHtml(n.label) + '</text>' +
+              '<text class="iso-sub" x="0" y="58" text-anchor="middle">' + escapeHtml(n.sub) + '</text>' +
+            '</g>'
+          );
+        }).join("");
+
+        var packetHtml = "";
+        if (activeStep) {
+          packetHtml =
+            '<g id="activePacketPill" opacity="0">' +
+              '<rect class="packet-pill-rect" x="-40" y="-11" width="80" height="20" fill="' + activeColor + '" stroke="#ffffff" />' +
+              '<text class="packet-pill-text" x="0" y="2" text-anchor="middle">' + escapeHtml(activeStep.pill) + '</text>' +
+            '</g>';
+        }
+
+        return (
+          '<svg class="blueprint-svg" viewBox="0 0 980 390" role="img" aria-label="' + escapeHtml(mod.title) + ' architecture diagram">' +
+            edgesHtml +
+            nodesHtml +
+            packetHtml +
+          '</svg>'
+        );
+      }
+
+      function animatePacketAlongStep(mod, step) {
+        if (state.animFrame) cancelAnimationFrame(state.animFrame);
+        var a = null, b = null;
+        for (var i = 0; i < mod.nodes.length; i++) {
+          if (mod.nodes[i].id === step.from) a = mod.nodes[i];
+          if (mod.nodes[i].id === step.to) b = mod.nodes[i];
+        }
+        var pill = document.getElementById("activePacketPill");
+        if (!a || !b || !pill) return;
+
+        pill.setAttribute("opacity", "1");
+        var start = performance.now();
+        var dur = 950;
+
+        function tick(now) {
+          var t = Math.min((now - start) / dur, 1);
+          var ease = t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+          var cx = a.x + (b.x - a.x) * ease;
+          var cy = a.y + (b.y - a.y) * ease - Math.sin(t * Math.PI) * 18;
+          pill.setAttribute("transform", "translate(" + cx.toFixed(1) + "," + cy.toFixed(1) + ")");
+          if (t < 1) {
+            state.animFrame = requestAnimationFrame(tick);
+          }
+        }
+        state.animFrame = requestAnimationFrame(tick);
+      }
+
+      /* UML SEQUENCE DIAGRAM SVG */
+      function buildSequenceSVG(mod) {
+        var nCount = mod.nodes.length;
+        var marginX = 95;
+        var spanW = 900 - marginX * 2;
+        var colX = {};
+        var actorsHtml = "";
+
+        mod.nodes.forEach(function (n, i) {
+          var x = nCount === 1 ? 450 : marginX + (spanW / (nCount - 1)) * i;
+          colX[n.id] = x;
+          actorsHtml +=
+            '<g>' +
+              '<line class="seq-lifeline" x1="' + x + '" y1="54" x2="' + x + '" y2="385" />' +
+              '<rect class="seq-actor-box" x="' + (x - 62) + '" y="14" width="124" height="36" />' +
+              '<text x="' + x + '" y="30" text-anchor="middle" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="var(--text-primary)">' + escapeHtml(n.label) + '</text>' +
+              '<text x="' + x + '" y="43" text-anchor="middle" font-family="var(--font-mono)" font-size="8" fill="var(--text-muted)">' + escapeHtml(n.sub) + '</text>' +
+            '</g>';
+        });
+
+        var maxVisible = state.stepIdx === 0 ? mod.steps.length : state.stepIdx;
+        var arrowsHtml = "";
+
+        for (var i = 0; i < maxVisible; i++) {
+          var st = mod.steps[i];
+          var sNum = i + 1;
+          var y = 92 + i * 56;
+          var x1 = colX[st.from] || 150;
+          var x2 = colX[st.to] || 450;
+          var color = TYPE_COLORS[st.type];
+          var isCurrent = state.stepIdx === sNum;
+          var dir = x2 >= x1 ? 1 : -1;
+          var midX = (x1 + x2) / 2;
+
+          var arrowPath = x1 === x2
+            ? '<path d="M' + x1 + ',' + (y - 8) + ' L' + (x1 + 55) + ',' + (y - 8) + ' L' + (x1 + 55) + ',' + (y + 10) + ' L' + x1 + ',' + (y + 10) + '" fill="none" stroke="' + color + '" stroke-width="' + (isCurrent ? 2.6 : 1.8) + '" />'
+            : '<line x1="' + x1 + '" y1="' + y + '" x2="' + (x2 - dir * 8) + '" y2="' + y + '" stroke="' + color + '" stroke-width="' + (isCurrent ? 2.8 : 1.8) + '" />' +
+              '<polygon points="' + x2 + ',' + y + ' ' + (x2 - dir * 9) + ',' + (y - 5) + ' ' + (x2 - dir * 9) + ',' + (y + 5) + '" fill="' + color + '" />';
+
+          arrowsHtml +=
+            '<g class="seq-row-g" onclick="window.__goToStep(' + sNum + ')">' +
+              '<rect class="seq-msg-bg" x="14" y="' + (y - 24) + '" width="872" height="44" rx="4" fill="var(--bg-active-row)" opacity="' + (isCurrent ? '0.9' : '0') + '" />' +
+              '<text x="26" y="' + (y + 3) + '" font-family="var(--font-mono)" font-size="9.5" font-weight="800" fill="' + color + '">STEP ' + sNum + '</text>' +
+              arrowPath +
+              '<text x="' + (x1 === x2 ? x1 + 64 : midX) + '" y="' + (y - 7) + '" text-anchor="' + (x1 === x2 ? 'start' : 'middle') + '" font-family="var(--font-mono)" font-size="10" font-weight="700" fill="var(--text-primary)">' + escapeHtml(st.pill + ' — ' + st.title) + '</text>' +
+            '</g>';
+        }
+
+        return (
+          '<svg class="seq-svg" viewBox="0 0 900 400" role="img" aria-label="' + escapeHtml(mod.title) + ' sequence diagram">' +
+            actorsHtml +
+            arrowsHtml +
+          '</svg>'
+        );
+      }
+
+      /* =========================================================================
+         BOTTOM PANE: LIVE PIPELINE FLOW TABLE
+         ========================================================================= */
+      function renderFlowTable() {
+        var wrap = document.getElementById("flowTableWrap");
+        if (!wrap) return;
+        var mod = MODULES[state.modIdx];
+
+        if (state.stepIdx === 0) {
+          wrap.innerHTML = '<div class="flow-empty">Press <strong>&#9654; PLAY</strong> or <strong>STEP</strong> to trace the live Horizon SDV pipeline flow...</div>';
+          return;
+        }
+
+        var nodeMap = {};
+        mod.nodes.forEach(function (n) { nodeMap[n.id] = n.label; });
+
+        var rows = "";
+        for (var i = 0; i < state.stepIdx; i++) {
+          var st = mod.steps[i];
+          var sNum = i + 1;
+          var color = TYPE_COLORS[st.type];
+          var isAct = sNum === state.stepIdx;
+          rows +=
+            '<tr class="log-row' + (isAct ? ' active-log' : '') + '" onclick="window.__goToStep(' + sNum + ')">' +
+              '<td><span class="log-badge" style="background:' + color + ';">' + sNum + '</span></td>' +
+              '<td>' + escapeHtml(st.time) + '</td>' +
+              '<td>' + escapeHtml(nodeMap[st.from] || st.from) + '</td>' +
+              '<td>' + escapeHtml(nodeMap[st.to] || st.to) + '</td>' +
+              '<td style="color:' + color + ';font-weight:700;">' + escapeHtml(st.comp) + '</td>' +
+              '<td>' + escapeHtml(st.info) + '</td>' +
+              '<td>' + escapeHtml(st.metric) + '</td>' +
+            '</tr>';
+        }
+
+        wrap.innerHTML =
+          '<table class="flow-table">' +
+            '<thead><tr><th>#</th><th>TIME</th><th>SOURCE</th><th>DESTINATION</th><th>COMPONENT</th><th>INFO</th><th>METRIC</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody>' +
+          '</table>';
+      }
+
+      /* =========================================================================
+         RIGHT PANEL: MODULE OVERVIEW (Step 0) / STEP DETAILS (Step 1..N)
+         ========================================================================= */
+      function renderRightPanel() {
+        var titleEl = document.getElementById("rightHeaderTitle");
+        var cntEl = document.getElementById("rightStepCounter");
+        var bodyEl = document.getElementById("rightContent");
+        var mod = MODULES[state.modIdx];
+
+        if (state.stepIdx === 0) {
+          titleEl.textContent = "MODULE OVERVIEW";
+          cntEl.textContent = "";
+          var layerList = mod.layers.map(function (l) { return "L" + l + " " + LAYER_NAMES[l]; }).join(", ");
+          bodyEl.innerHTML =
+            '<div class="overview-title-row">' +
+              '<div class="overview-title">' + escapeHtml(mod.code) + '</div>' +
+              '<span class="active-pill">ACTIVE</span>' +
+            '</div>' +
+            '<div class="overview-sub">' + escapeHtml(mod.title) + '</div>' +
+            '<p class="detail-para">' + escapeHtml(mod.overviewP1) + '</p>' +
+            '<p class="detail-para">' + escapeHtml(mod.overviewP2) + '</p>' +
+            '<table class="kv-table">' +
+              '<tr><th>LAYER</th><td>' + escapeHtml(layerList) + '</td></tr>' +
+              '<tr><th>CATEGORY</th><td>' + escapeHtml(mod.cat) + '</td></tr>' +
+              '<tr><th>REPO PATH</th><td>' + escapeHtml(mod.repoPath) + '</td></tr>' +
+              '<tr><th>KEY TOOLS</th><td>' + escapeHtml(mod.keyTools) + '</td></tr>' +
+              '<tr><th>PURPOSE</th><td>' + escapeHtml(mod.purpose) + '</td></tr>' +
+            '</table>';
+          return;
+        }
+
+        var st = mod.steps[state.stepIdx - 1];
+        var nodeMap = {};
+        mod.nodes.forEach(function (n) { nodeMap[n.id] = n.label; });
+        var color = TYPE_COLORS[st.type];
+
+        titleEl.textContent = "STEP DETAILS";
+        cntEl.textContent = "STEP " + state.stepIdx + " OF " + mod.steps.length;
+
+        bodyEl.innerHTML =
+          '<div class="step-detail-title">' + escapeHtml(st.title) + '</div>' +
+          '<div class="step-detail-sub">' + escapeHtml(st.sub) + '</div>' +
+          '<p class="detail-para">' + escapeHtml(st.desc) + '</p>' +
+          '<div class="tech-callout" style="border-left-color:' + color + ';">' +
+            '<div class="tech-callout-head">' +
+              '<span class="type-pill" style="background:' + color + ';">' + TYPE_LABELS[st.type] + '</span>' +
+              '<span class="route-label">' + escapeHtml((nodeMap[st.from] || st.from) + ' \u2192 ' + (nodeMap[st.to] || st.to)) + '</span>' +
+            '</div>' +
+            '<div class="tech-code">' + escapeHtml(st.code.join("\n")) + '</div>' +
+          '</div>' +
+          '<table class="kv-table">' +
+            '<tr><th>TOOL</th><td>' + escapeHtml(st.tool) + '</td></tr>' +
+            '<tr><th>LAYER</th><td>' + escapeHtml(st.layer) + '</td></tr>' +
+            '<tr><th>REPO PATH</th><td>' + escapeHtml(mod.repoPath) + '</td></tr>' +
+            '<tr><th>IMPACT</th><td>' + escapeHtml(st.impact) + '</td></tr>' +
+          '</table>';
+      }
+
+      /* =========================================================================
+         INTERACTION & PLAYBACK CONTROLLERS
+         ========================================================================= */
+      function selectModule(idx) {
+        stopPlay();
+        state.modIdx = idx;
+        state.stepIdx = 0;
+        var sb = document.getElementById("sidebar");
+        if (sb) sb.classList.remove("open");
+        renderAll();
+      }
+
+      function goToStep(stepNum) {
+        stopPlay();
+        var mod = MODULES[state.modIdx];
+        state.stepIdx = Math.max(0, Math.min(stepNum, mod.steps.length));
+        if (state.stepIdx > 0) markStepVisited(mod.id, state.stepIdx);
+        renderAll();
+      }
+
+      function stepForward() {
+        stopPlay();
+        var mod = MODULES[state.modIdx];
+        if (state.stepIdx < mod.steps.length) {
+          state.stepIdx++;
+          markStepVisited(mod.id, state.stepIdx);
+        } else {
+          state.stepIdx = 1;
+          markStepVisited(mod.id, 1);
+        }
+        renderAll();
+      }
+
+      function stepBackward() {
+        stopPlay();
+        if (state.stepIdx > 0) {
+          state.stepIdx--;
+          renderAll();
+        }
+      }
+
+      function resetFlow() {
+        stopPlay();
+        state.stepIdx = 0;
+        renderAll();
+      }
+
+      function togglePlay() {
+        if (state.playing) {
+          stopPlay();
+        } else {
+          var mod = MODULES[state.modIdx];
+          state.playing = true;
+          if (state.stepIdx === 0 || state.stepIdx >= mod.steps.length) {
+            state.stepIdx = 1;
+            markStepVisited(mod.id, 1);
+            renderAll();
+          } else {
+            updatePlayButton();
+          }
+          scheduleNextTick();
+        }
+      }
+
+      function scheduleNextTick() {
+        if (!state.playing) return;
+        state.playTimer = setTimeout(function () {
+          var mod = MODULES[state.modIdx];
+          if (state.stepIdx < mod.steps.length) {
+            state.stepIdx++;
+            markStepVisited(mod.id, state.stepIdx);
+            renderAll();
+            scheduleNextTick();
+          } else {
+            stopPlay();
+          }
+        }, 2800);
+      }
+
+      function stopPlay() {
+        state.playing = false;
+        if (state.playTimer) {
+          clearTimeout(state.playTimer);
+          state.playTimer = null;
+        }
+        updatePlayButton();
+      }
+
+      function updatePlayButton() {
+        var btn = document.getElementById("playBtn");
+        if (!btn) return;
+        btn.innerHTML = state.playing ? "&#10074;&#10074; PAUSE" : "&#9654; PLAY";
+      }
+
+      function setView(v) {
+        state.view = v;
+        renderMainStage();
+      }
+
+      function setCat(c) {
+        state.cat = c;
+        renderCatTabs();
+        renderSidebar();
+      }
+
+      function jumpToLayer(l) {
+        for (var i = 0; i < MODULES.length; i++) {
+          if (MODULES[i].layers.indexOf(l) !== -1) {
+            selectModule(i);
+            return;
+          }
+        }
+      }
+
+      function toggleTheme() {
+        var curr = document.documentElement.getAttribute("data-theme") || "light";
+        var next = curr === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", next);
+        safeStorage.set("horizon_sdv_pe_theme", next);
+        updateThemeBtn(next);
+      }
+
+      function updateThemeBtn(theme) {
+        var btn = document.getElementById("themeBtn");
+        if (btn) btn.innerHTML = theme === "light" ? "&#9790; Dark" : "&#9728; Light";
+      }
+
+      function toggleMobileMenu() {
+        var sb = document.getElementById("sidebar");
+        if (sb) sb.classList.toggle("open");
+      }
+
+      function openDeployModal() {
+        document.getElementById("deployModal").classList.add("open");
+      }
+
+      function closeDeployModal() {
+        document.getElementById("deployModal").classList.remove("open");
+      }
+
+      function copyDeployCmds() {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = document.getElementById("deployCmds").textContent;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Copied Vercel deploy commands!");
+        } catch (e) {
+          showToast("Select and copy the commands manually.");
+        }
+      }
+
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(function () { t.classList.remove("show"); }, 2200);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      /* Expose handlers cleanly */
+      window.__selectModule = selectModule;
+      window.__goToStep = goToStep;
+      window.__stepForward = stepForward;
+      window.__resetFlow = resetFlow;
+      window.__togglePlay = togglePlay;
+      window.__setView = setView;
+      window.__setCat = setCat;
+      window.__jumpToLayer = jumpToLayer;
+      window.__toggleTheme = toggleTheme;
+      window.__toggleMobileMenu = toggleMobileMenu;
+      window.__openDeployModal = openDeployModal;
+      window.__closeDeployModal = closeDeployModal;
+      window.__copyDeployCmds = copyDeployCmds;
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
