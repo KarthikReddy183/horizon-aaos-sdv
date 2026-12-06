@@ -1,0 +1,5 @@
+# Ignore everything
+*
+
+# Except your HTML file (and any needed CSS/JS)
+!horizon_sdv_explorer.html
