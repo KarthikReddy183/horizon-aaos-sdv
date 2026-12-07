@@ -1248,8 +1248,8 @@
         <div class="now-learning-block">
           <span class="now-pill">NOW LEARNING</span>
           <div class="now-meta">
-            <div id="topModTitle" class="now-title">HORIZON — WHAT IS HORIZON SDV?</div>
-            <div id="topModSub" class="now-sub">CORE · 4 STEPS</div>
+            <div id="topModTitle" class="now-title">START HERE — HORIZON FOR AAOS DEVELOPERS</div>
+            <div id="topModSub" class="now-sub">CORE · 5 STEPS</div>
           </div>
         </div>
 
@@ -1267,7 +1267,7 @@
           <div class="progress-bar-track">
             <div id="progressFill" class="progress-bar-fill"></div>
           </div>
-          <div id="progressSub" class="progress-sub">0/14 COMPLETE · 14 REMAINING</div>
+          <div id="progressSub" class="progress-sub">0/15 COMPLETE · 15 REMAINING</div>
         </div>
 
         <div class="topbar-actions">
@@ -1409,7 +1409,112 @@ npx vercel --prod</div>
       var MODULES = [
         /* -------------------- CORE (4) -------------------- */
         {
+          id: "start-here",
+          code: "START HERE",
+          title: "Horizon for AAOS Developers",
+          cat: "CORE",
+          layers: [1],
+          plain: "Think of Horizon as a ready-made cloud workshop for Android Automotive: your source code, builds, virtual cars and AI helpers all live on Google Cloud, and you reach them from a browser.",
+          repoPath: "README.md · docs/workloads/guides/ (workload_usage_android.md, android_labs.md)",
+          keyTools: "Developer Portal, Gerrit, Jenkins / Argo Workflows, Cuttlefish, MTK Connect, Android Studio",
+          purpose: "Orientation for AAOS app and platform developers new to Horizon",
+          overviewP1: "This page is the shortest path into Horizon if you know Android but not cloud tooling. It explains what you will actually use, in the order you will use it: code in Gerrit, a build in Jenkins or Argo, a virtual device you reach through MTK Connect, and an optional AI review when something fails.",
+          overviewP2: "Two typical roles: App developers build in Android Studio and test on a virtual device; Platform developers change AOSP or AAOS code, build images and run CTS. The remaining modules show how each piece works inside.",
+          nodes: [
+            { id: "dev", kind: "laptop", x: 120, y: 205, label: "You (AAOS Dev)", sub: "Browser + Android Studio" },
+            { id: "gerrit", kind: "server", x: 345, y: 205, label: "Gerrit", sub: "Code review" },
+            { id: "ci", kind: "cloud", x: 570, y: 205, label: "Cloud Build", sub: "Jenkins / Argo" },
+            { id: "device", kind: "cockpit", x: 790, y: 120, label: "Virtual Device", sub: "AVD / Cuttlefish" },
+            { id: "ai", kind: "ai", x: 790, y: 290, label: "AI Review", sub: "Read-only triage" }
+          ],
+          edges: [
+            { from: "dev", to: "gerrit" },
+            { from: "gerrit", to: "ci" },
+            { from: "ci", to: "device" },
+            { from: "device", to: "ai" },
+            { from: "ai", to: "dev" }
+          ],
+          steps: [
+            {
+              title: "WHAT HORIZON GIVES AN AAOS DEVELOPER",
+              sub: "Source, builds, virtual devices and AI in one browser-based platform",
+              from: "dev", to: "gerrit", type: "trigger", time: "0.00s", metric: "1 Platform",
+              pill: "START HERE", badge: "OVERVIEW", comp: "Developer Portal",
+              info: "Learn the four things you will touch: Gerrit, builds, virtual devices, AI review",
+              desc: "Instead of syncing a huge AOSP tree on your laptop and hunting for hardware, you sign in to the Developer Portal. From there you open Gerrit for code, Jenkins or the Argo workflows for builds, MTK Connect for virtual devices, and Cloud Workstations if you want an IDE in the cloud.",
+              code: [
+                "# Where things live (replace with your domain)",
+                "https://<horizon-domain>/developer-portal/   # start here",
+                "https://<horizon-domain>/gerrit/            # code review",
+                "https://<horizon-domain>/jenkins/           # Jenkins builds",
+                "https://<horizon-domain>/mtk-connect       # virtual devices"
+              ],
+              tool: "Developer Portal", layer: "L1 Foundation", impact: "One sign-in (Keycloak) for every tool"
+            },
+            {
+              title: "APP DEVELOPER PATH: AVD OR CUTTLEFISH",
+              sub: "Build a virtual car, then use it from your own Android Studio",
+              from: "gerrit", to: "ci", type: "build", time: "0.60s", metric: "sdk_car / aosp_cf",
+              pill: "APP DEV", badge: "BUILD", comp: "aaos-builder",
+              info: "Build sdk_car_* for Android Studio or aosp_cf_* for Cuttlefish",
+              desc: "Build a sdk_car_ target to get a system image you can install as a virtual device in Android Studio. Or build an aosp_cf_ target, launch it as a Cuttlefish device, and use an MTK Connect tunnel so adb and Android Studio on your machine can install your APK. The Horizon Road Reels lab walks through this.",
+              code: [
+                "# Android Studio virtual device artifact:",
+                "sdk-repo-linux-system-images.zip",
+                "# Cuttlefish target, then from your machine via MTK tunnel:",
+                "adb install app-debug.apk"
+              ],
+              tool: "aaos-builder + MTK Connect", layer: "L4/L5 Build", impact: "Test an app on real AAOS images without owning hardware"
+            },
+            {
+              title: "PLATFORM DEVELOPER PATH: CHANGE, BUILD, TEST",
+              sub: "Edit AOSP in Gerrit, build it, boot it, run CTS",
+              from: "ci", to: "device", type: "test", time: "1.20s", metric: "Gerrit to CTS",
+              pill: "PLATFORM DEV", badge: "TEST", comp: "Gerrit + Jenkins + CVD",
+              info: "Push to refs/for/horizon/*, vote Ready-for-Build +1, test on Cuttlefish",
+              desc: "Clone a repo such as android/platform/packages/services/Car from Gerrit and push your change for review. A Ready-for-Build +1 vote makes Jenkins build sdk_car_x86_64, sdk_car_arm64, aosp_cf_x86_64_auto and aosp_tangorpro_car and run a basic CTS check. You can also run an explicit build with a Gerrit change number, then boot it with CVD Launcher or run CTS.",
+              code: [
+                "git push origin HEAD:refs/for/horizon/android-16.0.0_r3",
+                "# Vote Ready-for-Build +1 in Gerrit to start the Jenkins build",
+                "# Or run AAOS Builder with GERRIT_CHANGE_NUMBER / GERRIT_PATCHSET_NUMBER"
+              ],
+              tool: "Gerrit + Jenkins", layer: "L4/L5/L6", impact: "Review, build and test every platform change in the cloud"
+            },
+            {
+              title: "WHEN IT FAILS: ASK THE AI REVIEWER",
+              sub: "Antigravity reads the logs and suggests a fix",
+              from: "device", to: "ai", type: "infra", time: "1.80s", metric: "Read-only",
+              pill: "AI REVIEW", badge: "TRIAGE", comp: "Antigravity (agy)",
+              info: "Turn on AI review on a build job and read the proposed fix",
+              desc: "Builds and tests can run an AI review that reads the staged logs and writes a suggested fix to a file. Antigravity (agy) is the default runtime; gemini-cli is the alternative. It is read-only: you review the suggestion and make the change yourself through Gerrit.",
+              code: [
+                "AI_REVIEW_RUNTIME=agy        # default; or gemini-cli",
+                "ENABLE_GEMINI_AI_ASSISTANT=true",
+                "# Result: gemini-assist/agy_analysis_and_proposed_fix.md"
+              ],
+              tool: "Antigravity SDK", layer: "L7 Agentic AI", impact: "Faster root cause on build and test failures"
+            },
+            {
+              title: "WORD BANK: THE JARGON IN PLAIN ENGLISH",
+              sub: "Keep this open while you read the other modules",
+              from: "ai", to: "dev", type: "infra", time: "2.40s", metric: "12 Terms",
+              pill: "GLOSSARY", badge: "REFERENCE", comp: "Cheat sheet",
+              info: "Gerrit, Jenkins, Argo, GKE, Terraform, ABFS, Cuttlefish, CTS, MTK",
+              desc: "Gerrit: code review. Jenkins and Argo Workflows: build robots. GKE: the Kubernetes cluster everything runs on. Terraform: the one-time installer. Argo CD and Module Manager: keep the cluster matching Git and toggle modules. Keycloak: single sign-on. ABFS: streamed AOSP source plus shared cache. Cuttlefish: virtual Android device. CTS: Google's compatibility test suite. MTK Connect: browser access to devices. KCC: creates Google Cloud resources from Kubernetes files.",
+              code: [
+                "Gerrit=review  Jenkins/Argo=build  GKE=cluster",
+                "Terraform=installer  ArgoCD=GitOps  Keycloak=SSO",
+                "ABFS=source stream  Cuttlefish=virtual device",
+                "CTS=compat tests  MTK=remote device access"
+              ],
+              tool: "Glossary", layer: "L1 Foundation", impact: "Removes the jargon barrier for newcomers"
+            }
+          ]
+        },
+
+        {
           id: "horizon",
+          plain: "Horizon is a free, open-source toolbox from Google and Accenture. It sets up the hosting, building and testing around your Android Automotive code on Google Cloud, so you work in a browser instead of on an oversized laptop.",
           code: "HORIZON",
           title: "What is Horizon SDV?",
           cat: "CORE",
@@ -1496,6 +1601,7 @@ npx vercel --prod</div>
 
         {
           id: "how-it-works",
+          plain: "Follow one change from start to finish: you write code, push it to Gerrit, a cloud machine builds it, a virtual car boots it, and an AI helper explains any failure.",
           code: "HOW IT WORKS",
           title: "End-to-End Lifecycle",
           cat: "CORE",
@@ -1567,7 +1673,7 @@ npx vercel --prod</div>
               from: "ci", to: "test", type: "build", time: "1.95s", metric: "AVD/CF/Pixel",
               pill: "AAOS BUILD", badge: "DYN / ABFS", comp: "aaos-builder*",
               info: "Compile Cuttlefish, SDK AVD or Pixel targets & push to GCS",
-              desc: "Standard aaos-builder runs out of the box with dynpvc incremental caches (no EAP license required); with ABFS 0.1.14 enabled, aaos-builder-abfs skips repo sync via abfs mount. Targets include Cuttlefish (aosp_cf_*), Studio AVDs (sdk_car_*), and Pixel Tablet (aosp_tangorpro_car).",
+              desc: "Standard aaos-builder runs out of the box with dynpvc incremental caches (no EAP license required); with ABFS 0.1.14 enabled, aaos-builder-abfs skips repo sync via abfs mount. Jenkins AAOS Builder defaults to android-16.0.0_r3 (the ABFS Argo template defaults to android-15.0.0_r36). Targets include Cuttlefish (aosp_cf_*), Android Studio AVDs (sdk_car_*), Pixel Tablet (aosp_tangorpro_car) and Raspberry Pi (aosp_rpi4/5_car). For partner manifests on *.googlesource.com, the Jenkins AAOS SDV Builder takes a base64 .gitcookies parameter.",
               code: [
                 "# Standard (dynpvc cache) or ABFS (abfs mount -b <revision>):",
                 "targets: [\"aosp_cf_x86_64_auto-bp1a-userdebug\",",
@@ -1593,6 +1699,7 @@ npx vercel --prod</div>
 
         {
           id: "oem-value",
+          plain: "Why a company would adopt this: nobody queues for scarce hardware, you pay only while things are running, nothing locks you in, and AI helps with debugging.",
           code: "OEM VALUE",
           title: "Why OEMs Choose Horizon",
           cat: "CORE",
@@ -1676,6 +1783,7 @@ npx vercel --prod</div>
 
         {
           id: "abfs",
+          plain: "A normal AOSP build first downloads the whole source tree. ABFS lets build machines mount the tree instead and fetch only the files they touch, and it shares build cache between builds. It needs a Google-issued Early Access license.",
           code: "ABFS",
           title: "Android Build Filesystem (0.1.14)",
           cat: "CORE",
@@ -1705,10 +1813,10 @@ npx vercel --prod</div>
               from: "aosp", to: "uploader", type: "trigger", time: "0.00s", metric: "1,000+ Repos",
               pill: "REPO SYNC", badge: "BOTTLENECK", comp: "AOSP Source",
               info: "Avoid downloading hundreds of GBs before compiling a single target",
-              desc: "A full AOSP/AAOS tree spans over 1,000 Git repositories. Downloading and indexing it repeatedly with repo sync wastes 45–90 minutes of wall-clock time and massive persistent disk I/O.",
+              desc: "A full AOSP/AAOS tree spans over 1,000 Git repositories. Every fresh build pod that runs repo sync must download and check out that whole tree before compiling a single file, which costs a lot of wall-clock time and persistent-disk I/O. ABFS avoids this by mounting the tree instead.",
               code: [
                 "# Legacy checkout vs ABFS 0.1.14:",
-                "repo sync -c -j3   # Slow eager clone across 1,000+ Git repos",
+                "repo sync -c -j<N>   # Eager clone of every repo before the build starts",
                 "# With ABFS: mount full revision via casfs on demand"
               ],
               tool: "Traditional repo sync", layer: "L5 Build & ABFS", impact: "Identifies #1 AAOS CI bottleneck"
@@ -1719,7 +1827,7 @@ npx vercel --prod</div>
               from: "uploader", to: "spanner", type: "infra", time: "0.50s", metric: "3 Modules",
               pill: "3 MODULES", badge: "KCC + ARGO", comp: "ABFS Modules",
               info: "Deploy persistent data, runtime plane & build pool cleanly",
-              desc: "Horizon splits ABFS into three modules enabled in order: abfs-data (license SA abfs-license, Spanner abfs, GCS <projectID>-abfs, uploader config), abfs-service-module (abfs-server:50051, 3 abfs-gerrit-uploader pods, server/uploader pools), and abfs-client-ubuntu (c2d-highcpu-112 pool, 0–20 nodes).",
+              desc: "Horizon splits ABFS into three modules enabled in order: abfs-data (license SA abfs-license, Spanner abfs, GCS <projectID>-abfs, uploader config), abfs-service-module (abfs-server:50051, 3 abfs-gerrit-uploader pods, server/uploader pools), and abfs-client-ubuntu (c2d-highcpu-112 pool, 0–20 nodes). ABFS is Google Early Access Program software: the server and uploaders only start with a Google-issued license, so request one from your Google representative before enabling abfs-service-module.",
               code: [
                 "enable_order:",
                 "  1: \"abfs-data (Spanner, GCS, abfs-license SA)\"",
@@ -1759,11 +1867,11 @@ npx vercel --prod</div>
             },
             {
               title: "SHARED NINJAGO CACHE BUILDS",
-              sub: "aaos-builder-abfs compiles AAOS in 5-15 min when warm",
-              from: "fuse", to: "builder", type: "build", time: "2.40s", metric: "5-15m Warm",
+              sub: "aaos-builder-abfs compiles AAOS in 10-15 min when fully cached",
+              from: "fuse", to: "builder", type: "build", time: "2.40s", metric: "10-15m Cached",
               pill: "CACHEMAN", badge: "FAST BUILD", comp: "aaos-builder-abfs",
               info: "Compile AAOS targets with automatic build/soong sandbox fixes",
-              desc: "aaos-builder-abfs (Argo Workflow or Jenkins) automatically applies revision-specific build/soong nsjail sandbox fixes and compiles targets like aosp_cf_x86_64_auto-bp1a-userdebug. Warm ninjago cache builds finish in 5–15 minutes (first build ~40 min).",
+              desc: "aaos-builder-abfs (Argo Workflow or Jenkins) automatically applies revision-specific build/soong nsjail sandbox fixes and compiles targets like aosp_cf_x86_64_auto-bp1a-userdebug. A build served fully from the ninjago cache finishes in about 10–15 minutes; a cold build is far slower (a cold arm64 build takes about 3 hours per the Horizon docs).",
               code: [
                 "lunchTarget: aosp_cf_x86_64_auto-bp1a-userdebug",
                 "androidRevision: android-15.0.0_r36  # parallelBuildJobs: 16",
@@ -1777,6 +1885,7 @@ npx vercel --prod</div>
         /* -------------------- INFRA (3) -------------------- */
         {
           id: "terraform",
+          plain: "Terraform is a script-driven installer. You describe the Google Cloud setup in files and one command builds it (or tears it down). Platform admins do this once; app and platform developers rarely touch it.",
           code: "TERRAFORM",
           title: "IaC Foundation & deploy.sh",
           cat: "INFRA",
@@ -1784,12 +1893,12 @@ npx vercel --prod</div>
           repoPath: "terraform/ · versions.yaml · tools/scripts/deployment/",
           keyTools: "Terraform v1.14.2+, GCS State, versions.yaml, deploy.sh, platform-drain-gate",
           purpose: "Reproducible Day-0 GCP provisioning & safe teardown",
-          overviewP1: "Horizon SDV defines its entire Google Cloud foundation in modular Terraform under terraform/ (17 modules including sdv-network, sdv-gke-cluster, sdv-artifact-registry, sdv-certificate-manager, sdv-secrets, sdv-wi, sdv-gke-apps) with shared version pins in versions.yaml.",
+          overviewP1: "Horizon SDV defines its entire Google Cloud foundation in modular Terraform under terraform/ (17 sdv-* modules plus a base module, including sdv-network, sdv-gke-cluster, sdv-artifact-registry, sdv-certificate-manager, sdv-secrets, sdv-wi, sdv-gke-apps) with shared version pins in versions.yaml.",
           overviewP2: "Deployment runs via tools/scripts/deployment/deploy.sh (or container-deploy.sh, which bundles pinned Terraform, Docker, and gcloud), while gitops/templates/platform-drain-gate.yaml guarantees safe module teardown on terraform destroy.",
           nodes: [
             { id: "prereq", kind: "laptop", x: 140, y: 205, label: "tfvars + GCS", sub: "terraform.tfvars" },
             { id: "ver", kind: "server", x: 375, y: 205, label: "versions.yaml", sub: "Tool & Core Pins" },
-            { id: "deploy", kind: "cloud", x: 615, y: 205, label: "deploy.sh", sub: "17 TF Modules" },
+            { id: "deploy", kind: "cloud", x: 615, y: 205, label: "deploy.sh", sub: "17 sdv-* + base" },
             { id: "drain", kind: "rack", x: 845, y: 205, label: "Drain Gate", sub: "Safe Destroy" }
           ],
           edges: [
@@ -1861,6 +1970,7 @@ npx vercel --prod</div>
 
         {
           id: "gke-kcc",
+          plain: "GKE is Google's managed Kubernetes: the cluster where all Horizon tools run. Config Connector lets Horizon create Google Cloud things (disks, VMs, databases) by applying Kubernetes files.",
           code: "GKE & KCC",
           title: "Kubernetes & Config Connector",
           cat: "INFRA",
@@ -1945,6 +2055,7 @@ npx vercel --prod</div>
 
         {
           id: "argocd",
+          plain: "Argo CD watches the Git repo and makes the cluster match it. Module Manager sits on top so an admin can switch parts of Horizon on or off from the Developer Portal.",
           code: "ARGO CD & MODULES",
           title: "GitOps & Module Manager",
           cat: "INFRA",
@@ -2028,6 +2139,7 @@ npx vercel --prod</div>
         /* -------------------- BUILD (3) -------------------- */
         {
           id: "gerrit",
+          plain: "Gerrit is the code-review server Android itself uses. You push a change, reviewers comment on it, and a vote called Ready-for-Build +1 starts a test build (Jenkins only).",
           code: "GERRIT",
           title: "Android-Scale Code Review",
           cat: "BUILD",
@@ -2109,6 +2221,7 @@ npx vercel --prod</div>
 
         {
           id: "workstations",
+          plain: "A Cloud Workstation is a development PC in Google Cloud that you open in your browser, with Android Studio or Code OSS ready to use. The Horizon module for managing them is experimental.",
           code: "WORKSTATIONS",
           title: "Cloud Workstations, Portal & CLI",
           cat: "BUILD",
@@ -2191,6 +2304,7 @@ npx vercel --prod</div>
 
         {
           id: "ci-pipelines",
+          plain: "CI is the robot that builds and tests your change. Horizon has two: Argo Workflows (started from the Developer Portal or horizon CLI) and Jenkins (started from Jenkins or by a Gerrit vote).",
           code: "CI PIPELINES",
           title: "Argo Workflows & Jenkins",
           cat: "BUILD",
@@ -2238,7 +2352,7 @@ npx vercel --prod</div>
               desc: "Jenkins runs on GKE configured via jenkins-init.yaml and jenkins.yaml with Keycloak OpenID. The Seed job (workloads/seed/Jenkinsfile) takes SEED_WORKLOAD (all, android, openbsw, sample, utilities, cloud-workstations) to generate Groovy Job DSL pipelines.",
               code: [
                 "# workloads/seed/Jenkinsfile:",
-                "SEED_WORKLOAD: \"all | android | openbsw | cloud-workstations | sample | utilities\"",
+                "SEED_WORKLOAD: \"none (default) | all | android | openbsw | sample | utilities | cloud-workstations\"",
                 "auth: \"Keycloak OpenID (keycloak-post-jenkins)\""
               ],
               tool: "Jenkins (JCasC)", layer: "L5 Build & ABFS", impact: "Enterprise Groovy pipeline parity"
@@ -2278,6 +2392,7 @@ npx vercel --prod</div>
         /* -------------------- TEST & AI (4) -------------------- */
         {
           id: "cuttlefish",
+          plain: "Cuttlefish is Google's virtual Android device. Horizon boots it on a short-lived cloud VM, so you can test an AAOS build without a physical head unit or Pixel Tablet.",
           code: "CUTTLEFISH",
           title: "Virtual Android Devices (GCE)",
           cat: "TEST & AI",
@@ -2359,6 +2474,7 @@ npx vercel --prod</div>
 
         {
           id: "mtk-connect",
+          plain: "MTK Connect is the remote control for those virtual devices: it shows the screen in your browser, gives you adb shells, and opens a tunnel so your own Android Studio can connect.",
           code: "MTK CONNECT",
           title: "Device Farm & Streaming",
           cat: "TEST & AI",
@@ -2441,6 +2557,7 @@ npx vercel --prod</div>
 
         {
           id: "remotive",
+          plain: "This is the stream beyond Android: RemotiveTopology simulates a vehicle's electronic network, and Eclipse OpenBSW is open-source embedded ECU software that Horizon builds and tests without hardware. AAOS-only developers can skip it.",
           code: "REST OF SDV",
           title: "RemotiveTopology & OpenBSW",
           cat: "TEST & AI",
@@ -2525,6 +2642,7 @@ npx vercel --prod</div>
 
         {
           id: "agentic-ai",
+          plain: "When a build or test fails, an AI agent reads the logs and writes a suggested fix into a file. It is read-only, so it cannot change your code. The same module covers the MCP gateway for IDE agents and the Grafana and Headlamp dashboards.",
           code: "AGENTIC AI",
           title: "Antigravity, MCP & Observability",
           cat: "TEST & AI",
@@ -2568,10 +2686,11 @@ npx vercel --prod</div>
               from: "ai", to: "obs", type: "test", time: "0.60s", metric: "Read-Only",
               pill: "GUARDRAILS", badge: "SAFE MODE", comp: "AGY Tool Hook",
               info: "Deny mutations & write agy_analysis_and_proposed_fix.md",
-              desc: "The Antigravity tool hook allows only read-only workspace inspection (list, search, find, view) and denies shell commands, file edits, deletes, and subagents. It outputs structured HorizonAnalysis to gemini-assist/agy_analysis_and_proposed_fix.md, traces/*.json, and Cloud Logging (sdlc-agent-runtime).",
+              desc: "The Antigravity harness starts from a deny-all policy and then allows only list_dir, search_dir, find_file, view_file and finish, with subagents disabled, so it cannot run shell commands or edit or delete files. It outputs structured HorizonAnalysis to gemini-assist/agy_analysis_and_proposed_fix.md, traces/*.json, and Cloud Logging (sdlc-agent-runtime).",
               code: [
-                "allowed_tools: [\"list_dir\", \"search\", \"find_file\", \"view_file\"]",
-                "denied_tools:  [\"shell_exec\", \"edit_file\", \"delete\", \"subagent\"]",
+                "policy: deny_all()   # then allow only the tools below",
+                "allowed_tools: [\"list_dir\", \"search_dir\", \"find_file\", \"view_file\", \"finish\"]",
+                "enable_subagents: False   # shell, edits and deletes are never allowed",
                 "outputs: [\"gemini-assist/agy_analysis_and_proposed_fix.md\", \"traces/*.json\"]"
               ],
               tool: "Read-Only AGY Harness", layer: "L7 Agentic AI", impact: "Zero risk of autonomous repo mutation"
@@ -3091,6 +3210,7 @@ npx vercel --prod</div>
               '<span class="active-pill">ACTIVE</span>' +
             '</div>' +
             '<div class="overview-sub">' + escapeHtml(mod.title) + '</div>' +
+            (mod.plain ? '<div class="tech-callout" style="border-left-color:var(--emerald);"><div class="tech-callout-head"><span class="type-pill" style="background:var(--emerald);">IN PLAIN WORDS</span></div><p class="detail-para" style="margin:6px 0 0;">' + escapeHtml(mod.plain) + '</p></div>' : '') +
             '<p class="detail-para">' + escapeHtml(mod.overviewP1) + '</p>' +
             '<p class="detail-para">' + escapeHtml(mod.overviewP2) + '</p>' +
             '<table class="kv-table">' +
