@@ -1417,12 +1417,12 @@ npx vercel --prod</div>
           repoPath: "GoogleCloudPlatform/horizon-sdv (versions.yaml: 5.0.3)",
           keyTools: "GCP, GKE, Argo CD, Module Manager, ABFS, Cuttlefish, RemotiveTopology",
           purpose: "Open-source Agentic Innovation Platform for SDV",
-          overviewP1: "Launched by Google and Accenture under the Apache-2.0 license, Horizon SDV is an open-source, cloud-hosted, AI-native toolchain for Software-Defined Vehicles. It shifts automotive R&D from hardware-led, siloed benches to a scalable cloud workbench for code, build, test, and release.",
-          overviewP2: "Built on the principle that CI/CD plumbing should not be an OEM differentiator — the vehicle product should be — Horizon supports two streams: Android development (AAOS IVI, AAOS SDV, AOSP) and Rest of SDV (virtualized E/E with RemotiveTopology and embedded ECUs with Eclipse OpenBSW).",
+          overviewP1: "Launched by Google and Accenture under the Apache-2.0 license, Horizon SDV is an open-source, cloud-hosted, AI-native platform for Software-Defined Vehicles. It solves three core SDV challenges — inconsistent toolchains, high scaling costs, and hardware-led bottlenecks — through a scalable foundation, modular opt-in adoption, and pre-built Agentic AI.",
+          overviewP2: "Built on the principle that CI/CD plumbing shouldn't be differentiating — the vehicle product should be — Horizon supports two streams: Android (AAOS IVI, AAOS SDV, AOSP for both App Developers and Platform Developers) and Rest of SDV (RemotiveTopology virtual E/E & Eclipse OpenBSW).",
           nodes: [
             { id: "ecu", kind: "rack", x: 140, y: 205, label: "Legacy ECU Bench", sub: "Hardware-Led Silo" },
             { id: "gcp", kind: "cloud", x: 380, y: 205, label: "Horizon SDV Cloud", sub: "GCP + GKE + GitOps" },
-            { id: "aaos", kind: "cockpit", x: 640, y: 120, label: "Android Stream", sub: "AAOS IVI / AOSP" },
+            { id: "aaos", kind: "cockpit", x: 640, y: 120, label: "Android Stream", sub: "App & Platform Devs" },
             { id: "bsw", kind: "bus", x: 640, y: 290, label: "Rest of SDV", sub: "Remotive / OpenBSW" },
             { id: "portal", kind: "laptop", x: 855, y: 205, label: "Dev Portal", sub: "Module Manager" }
           ],
@@ -1435,19 +1435,19 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "HARDWARE & SCALE BOTTLENECK",
-              sub: "Physical ECU benches & 300GB+ AOSP checkouts slow R&D",
-              from: "ecu", to: "gcp", type: "trigger", time: "0.00s", metric: "Months Wait",
+              title: "SDV TOOLCHAIN & HW BOTTLENECK",
+              sub: "Inconsistent tools, scaling costs & scarce ECU benches",
+              from: "ecu", to: "gcp", type: "trigger", time: "0.00s", metric: "3 Challenges",
               pill: "SHIFT LEFT", badge: "LEGACY SILO", comp: "OEM R&D",
-              info: "Move hardware-blocked workflows to a cloud-native SDV workbench",
-              desc: "Automotive teams often wait months for physical silicon and ECU benches while local machines struggle with huge AOSP syncs and builds. Horizon SDV provides an open-source cloud workbench on Google Cloud so developers can code, build, and test early.",
+              info: "Solve inconsistent toolchains, scaling costs & HW blocking",
+              desc: "Automotive teams face fragmented toolchains, expensive static build farms for massive AOSP checkouts, and months waiting for physical silicon and ECU benches. Horizon SDV provides an open-source cloud workbench on Google Cloud with pre-built Agentic AI.",
               code: [
                 "# Horizon SDV Mission (Apache-2.0)",
                 "license: \"Apache-2.0\"",
                 "release: \"5.0.3\"  # versions.yaml -> components.horizoncore",
-                "goal: \"Shift from hardware-led to software-centric SDV R&D\""
+                "pillars: [\"Scalable Foundation\", \"Modular Opt-In\", \"Agentic AI\"]"
               ],
-              tool: "Horizon SDV Platform", layer: "L1 Foundation", impact: "Eliminates hardware wait queues"
+              tool: "Horizon SDV Platform", layer: "L1 Foundation", impact: "Shifts R&D from hardware-led to SW-centric"
             },
             {
               title: "CLOUD-NATIVE FOUNDATION",
@@ -1464,16 +1464,16 @@ npx vercel --prod</div>
               tool: "Terraform + GKE", layer: "L1/L2 Infra", impact: "Repeatable GCP environment"
             },
             {
-              title: "DUAL SDV STREAMS",
-              sub: "Android (AAOS/AOSP) + Rest of SDV (Remotive & OpenBSW)",
+              title: "DUAL STREAMS & AAOS PERSONAS",
+              sub: "Android (App & Platform Devs) + Rest of SDV (Remotive & OpenBSW)",
               from: "gcp", to: "bsw", type: "build", time: "1.10s", metric: "2 Streams",
               pill: "AAOS + BSW", badge: "DUAL STREAM", comp: "SDV Workloads",
-              info: "Power AAOS infotainment & non-Android vehicle systems together",
-              desc: "Horizon SDV supports two streams: the Android Stream (AAOS IVI, AAOS SDV, AOSP with ABFS 0.1.14 and GCE Cuttlefish) and Rest of SDV (RemotiveTopology virtual E/E simulations and Eclipse OpenBSW C++/Rust builds).",
+              info: "Support AAOS App & Platform devs alongside embedded ECUs",
+              desc: "The Android stream serves both App Developers (building AAOS apps in Android Studio and testing on AVDs or Cuttlefish via MTK Connect tunnels) and Platform Developers (modifying AOSP/VHAL/CarService, building images, and running CTS). Rest of SDV powers RemotiveTopology and Eclipse OpenBSW.",
               code: [
                 "sdv_streams:",
-                "  android: [\"AAOS IVI / AOSP\", \"ABFS 0.1.14\", \"Cuttlefish GCE\"]",
-                "  rest_of_sdv: [\"RemotiveTopology\", \"Eclipse OpenBSW\"]"
+                "  android: [\"App Devs (AS/AVD/MTK)\", \"Platform Devs (AOSP/CF/CTS)\"]",
+                "  rest_of_sdv: [\"RemotiveTopology (E/E)\", \"Eclipse OpenBSW (ECU)\"]"
               ],
               tool: "AAOS + OpenBSW + Remotive", layer: "L5/L6 Build & Test", impact: "One platform across vehicle domains"
             },
@@ -1501,15 +1501,15 @@ npx vercel --prod</div>
           cat: "CORE",
           layers: [2, 4, 5, 6, 7],
           repoPath: "tools/scripts/deployment/ · gitops/ · workloads/",
-          keyTools: "Terraform, Argo CD, Gerrit, ABFS 0.1.14, Cuttlefish GCE, MTK Connect, Antigravity",
+          keyTools: "Terraform, Argo CD, Gerrit, aaos-builder / ABFS, Cuttlefish GCE, MTK Connect, Antigravity",
           purpose: "Complete commit-to-virtual-vehicle & AI triage loop",
-          overviewP1: "Horizon SDV connects every stage of AAOS and SDV delivery into a unified cloud loop. Platform engineers deploy GCP infrastructure once via Terraform and Argo CD, while developers launch browser-accessible Cloud Workstations or use the Horizon CLI.",
-          overviewP2: "Code changes in Gerrit trigger cloud CI pipelines (Jenkins or Argo Workflows) backed by ABFS 0.1.14 for fast AOSP builds, boot virtual AAOS devices on ephemeral GCE Cuttlefish VMs streamed via MTK Connect, and run read-only Antigravity AI triage on failures.",
+          overviewP1: "Horizon SDV connects every stage of AAOS and SDV delivery into a unified cloud loop. Platform engineers deploy GCP infrastructure once via Terraform and Argo CD, while developers launch Cloud Workstations or run workflows via the Developer Portal or horizon CLI.",
+          overviewP2: "Builds run in Argo Workflows or Jenkins — either out-of-the-box with aaos-builder (dynpvc incremental cache) or accelerated with ABFS 0.1.14 (EAP) — then boot on ephemeral GCE Cuttlefish VMs streamed via MTK Connect, with read-only Antigravity AI triage on failures.",
           nodes: [
             { id: "tf", kind: "rack", x: 115, y: 205, label: "Terraform + Argo", sub: "Bootstrap & GitOps" },
             { id: "cws", kind: "laptop", x: 300, y: 120, label: "Portal & CWS", sub: "IDEs + horizon CLI" },
-            { id: "gerrit", kind: "server", x: 300, y: 290, label: "Gerrit + Keycloak", sub: "AOSP Review & SSO" },
-            { id: "ci", kind: "cloud", x: 550, y: 205, label: "CI + ABFS 0.1.14", sub: "Argo WF / Jenkins" },
+            { id: "gerrit", kind: "server", x: 300, y: 290, label: "Gerrit + Portal", sub: "CLs & Workflow Triggers" },
+            { id: "ci", kind: "cloud", x: 550, y: 205, label: "CI (aaos-builder/ABFS)", sub: "Argo WF / Jenkins" },
             { id: "test", kind: "cockpit", x: 785, y: 120, label: "Cuttlefish + MTK", sub: "GCE VMs + WebRTC" },
             { id: "ai", kind: "ai", x: 785, y: 290, label: "Antigravity AI", sub: "Read-Only Triage" }
           ],
@@ -1548,30 +1548,32 @@ npx vercel --prod</div>
               tool: "Portal + CWS + Horizon CLI", layer: "L4 Code & IDE", impact: "Fast, IP-safe onboarding"
             },
             {
-              title: "GERRIT CODE REVIEW",
-              sub: "k8g-gerrit multi-repo review & Ready-for-Build trigger",
-              from: "gerrit", to: "ci", type: "trigger", time: "1.20s", metric: "Review + CI",
-              pill: "GERRIT CL", badge: "BUILD VOTE", comp: "Gerrit",
-              info: "Push AAOS patchsets to Gerrit; Ready-for-Build +1 triggers Jenkins",
-              desc: "Developers upload AOSP/AAOS changes to Gerrit (deployed via Gerrit Operator + Zookeeper with Keycloak OpenID). Voting Ready-for-Build +1 on horizon/android-* branches triggers Jenkins patchset verification.",
+              title: "GERRIT REVIEW OR PORTAL TRIGGER",
+              sub: "Gerrit Ready-for-Build +1 (Jenkins) or Portal/CLI (Argo)",
+              from: "gerrit", to: "ci", type: "trigger", time: "1.20s", metric: "Dual CI Path",
+              pill: "GERRIT / CLI", badge: "CI TRIGGER", comp: "Gerrit / Horizon API",
+              info: "Trigger builds via Gerrit patchsets or directly via Portal/CLI",
+              desc: "Developers can trigger CI in two ways: push AAOS patchsets to Gerrit (k8g-gerrit) and vote Ready-for-Build +1 for Jenkins verification, or submit Argo WorkflowTemplates directly from the Developer Portal or horizon CLI.",
               code: [
-                "git push origin HEAD:refs/for/horizon/android-15.0.0_r36",
-                "# Vote Ready-for-Build +1 -> triggers Jenkins Gerrit patchset build"
+                "# Path 1 (Gerrit -> Jenkins): git push origin HEAD:refs/for/horizon/android-15.0.0_r36",
+                "# Path 2 (Portal / CLI -> Argo):",
+                "horizon workflow submit --module workloads-android --template aaos-builder ..."
               ],
-              tool: "Gerrit + Keycloak", layer: "L4 Code & IDE", impact: "Android-scale multi-repo review"
+              tool: "Gerrit + Horizon API", layer: "L4 Code & IDE", impact: "Supports CL gating & on-demand runs"
             },
             {
-              title: "CLOUD BUILD & ABFS 0.1.14",
-              sub: "aaos-builder-abfs mounts source via casfs & builds",
-              from: "ci", to: "test", type: "build", time: "1.95s", metric: "5-15m Warm",
-              pill: "ABFS MOUNT", badge: "CASFS BUILD", comp: "ABFS / CI",
-              info: "Build pod mounts AOSP via ABFS & publishes images to GCS",
-              desc: "On abfs-build-node-pool-ubuntu (c2d-highcpu-112), aaos-builder-abfs runs abfs mount -b <revision> instead of repo sync, compiles with abfs cacheman, and uploads cvd-host_package.tar.gz and *img*.zip to gs://<project>-aaos/.",
+              title: "CLOUD BUILD (STANDARD OR ABFS)",
+              sub: "aaos-builder (dynpvc) or aaos-builder-abfs (casfs 0.1.14)",
+              from: "ci", to: "test", type: "build", time: "1.95s", metric: "AVD/CF/Pixel",
+              pill: "AAOS BUILD", badge: "DYN / ABFS", comp: "aaos-builder*",
+              info: "Compile Cuttlefish, SDK AVD or Pixel targets & push to GCS",
+              desc: "Standard aaos-builder runs out of the box with dynpvc incremental caches (no EAP license required); with ABFS 0.1.14 enabled, aaos-builder-abfs skips repo sync via abfs mount. Targets include Cuttlefish (aosp_cf_*), Studio AVDs (sdk_car_*), and Pixel Tablet (aosp_tangorpro_car).",
               code: [
-                "abfs --disable-tls=true --auth-type none mount -b android-15.0.0_r36 \"$WORKSPACE\"",
-                "# Publishes cvd-host_package.tar.gz + aosp_cf_*-img*.zip to GCS"
+                "# Standard (dynpvc cache) or ABFS (abfs mount -b <revision>):",
+                "targets: [\"aosp_cf_x86_64_auto-bp1a-userdebug\",",
+                "          \"sdk_car_x86_64-bp1a-userdebug\", \"aosp_tangorpro_car-bp1a-userdebug\"]"
               ],
-              tool: "ABFS 0.1.14 + Argo/Jenkins", layer: "L5 Build & ABFS", impact: "Eliminates 45-90m repo sync"
+              tool: "aaos-builder / ABFS 0.1.14", layer: "L5 Build & ABFS", impact: "Flexible out-of-box or ABFS builds"
             },
             {
               title: "GCE CUTTLEFISH, MTK & AI TRIAGE",
@@ -1579,7 +1581,7 @@ npx vercel --prod</div>
               from: "test", to: "ai", type: "test", time: "2.70s", metric: "GCE + AGY",
               pill: "CVD + AI", badge: "READ-ONLY", comp: "Cuttlefish / AGY",
               info: "Boot Cuttlefish on GCE, stream in MTK Connect & triage with AGY",
-              desc: "cvd-launcher-on-gce and cts-execution-on-gce boot ephemeral GCE VMs from Packer ComputeInstanceTemplates, stream screens via MTK Connect WebRTC/ADB, and run Antigravity SDK (agy) in read-only mode to propose fixes on failures.",
+              desc: "cvd-launcher-on-gce and cts-execution-on-gce boot ephemeral GCE VMs from Packer ComputeInstanceTemplates, stream screens via MTK Connect WebRTC/ADB (and TCP tunnels for Android Studio APK testing), and run Antigravity SDK (agy) in read-only mode on failures.",
               code: [
                 "AI_REVIEW_RUNTIME=agy   # Default in Rel 5.0+ (Vertex AI, gemini-3.8-flash)",
                 "# Outputs gemini-assist/agy_analysis_and_proposed_fix.md (read-only)"
@@ -1598,8 +1600,8 @@ npx vercel --prod</div>
           repoPath: "README.md · docs/ · LICENSE (Apache-2.0)",
           keyTools: "Elastic GKE, GCE Cuttlefish, RemotiveTopology, Apache-2.0, Antigravity SDK",
           purpose: "Business & engineering case for automotive SDV CI/CD",
-          overviewP1: "Automotive OEMs face an existential shift: vehicle differentiation now comes from software velocity, OTA cadence, and cockpit intelligence — yet legacy on-prem build farms and scarce physical ECU test benches bottleneck thousands of developers.",
-          overviewP2: "Horizon SDV addresses this with four pillars: left-shift virtualization before hardware arrives, elastic cloud compute that scales to zero when idle, 100% open-source Apache-2.0 modularity, and read-only Agentic AI triage.",
+          overviewP1: "Automotive OEMs face an existential shift: platforms enabling efficient software development shouldn't be differentiating — the vehicle product itself should be. Yet legacy on-prem build farms and scarce physical ECU benches bottleneck thousands of developers.",
+          overviewP2: "Horizon SDV addresses this with four pillars: left-shift virtualization before silicon arrives, elastic cloud compute that scales to zero when idle, 100% open-source Apache-2.0 modularity, and read-only Agentic AI triage.",
           nodes: [
             { id: "shift", kind: "cockpit", x: 145, y: 205, label: "Left-Shift Virtual", sub: "Test Before Silicon" },
             { id: "scale", kind: "cloud", x: 380, y: 205, label: "Elastic Cloud", sub: "GKE 0..N & Ephemeral" },
@@ -1628,15 +1630,16 @@ npx vercel --prod</div>
             },
             {
               title: "ELASTIC SCALE & FINOPS",
-              sub: "Autoscale build pools 0..N & auto-delete test VMs",
+              sub: "Autoscale build pools 0..N & auto-stop idle workstations",
               from: "scale", to: "open", type: "infra", time: "0.55s", metric: "Scale 0->N",
               pill: "AUTOSCALE", badge: "FINOPS", comp: "GKE + Ephemeral GCE",
               info: "Pay only for active builds, test VMs & running workstations",
-              desc: "Static on-prem build farms sit idle overnight and bottleneck at release freezes. Horizon autoscales GKE build pools (such as abfs-build-node-pool-ubuntu 0..20), deletes ephemeral Cuttlefish/Remotive GCE VMs after tests finish, and hibernates idle Cloud Workstations.",
+              desc: "Static on-prem build farms sit idle overnight and bottleneck at release freezes. Horizon autoscales GKE build pools (such as abfs-build-node-pool-ubuntu 0..20), deletes ephemeral Cuttlefish/Remotive GCE VMs after tests finish, and auto-stops idle Cloud Workstations while preserving home disks.",
               code: [
                 "elastic_compute:",
                 "  abfs_build_pool: \"c2d-highcpu-112 (autoscaling 0..20 nodes)\"",
-                "  test_vms: \"KCC ComputeInstance deleted after keepAliveTime\""
+                "  test_vms: \"KCC ComputeInstance deleted after keepAliveTime\"",
+                "  workstations: \"Auto-stop compute on idle timeout (keep persistent disk)\""
               ],
               tool: "GKE + KCC Ephemeral VMs", layer: "L2 Infra & K8s", impact: "Eliminates idle farm waste"
             },
