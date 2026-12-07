@@ -106,9 +106,9 @@
       /* Isometric SVG Tokens (Dark) */
       --iso-stroke: #38bdf8;
       --iso-stroke-muted: #64748b;
-      --iso-top: #162645;
-      --iso-left: #101d36;
-      --iso-right: #0b1529;
+      --iso-top: #1e3a8a;
+      --iso-left: #172c54;
+      --iso-right: #0f1f3d;
       --iso-wire: #334155;
       --iso-shadow: rgba(0, 0, 0, 0.45);
       --iso-label: #f1f5f9;
@@ -760,7 +760,15 @@
       transition: opacity 0.25s;
     }
 
-    .iso-node.highlighted .iso-halo { opacity: 1; }
+    .iso-node.highlighted .iso-halo {
+      opacity: 1;
+      animation: isoPulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes isoPulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(1.06); opacity: 0.45; }
+    }
 
     .iso-label {
       font-family: var(--font-mono);
@@ -1808,11 +1816,11 @@
           overviewP1: "Horizon SDV is an open-source Agentic Innovation Platform for Software-Defined Vehicles co-developed by Google Cloud and Accenture under the Apache-2.0 license. It shifts automotive R&D from physical hardware-blocked ECU benches to an elastic, cloud-native workbench.",
           overviewP2: "Built on modular, opt-in building blocks, Horizon SDV unifies two major automotive streams: Android Automotive OS (AAOS IVI / SDV / AOSP) and Eclipse OpenBSW embedded controllers — powered by Backstage Horizon Portal, ABFS, and Antigravity/Gemini AI.",
           nodes: [
-            { id: "ecu", kind: "rack", x: 120, y: 205, label: "Legacy ECU Bench", sub: "Hardware Silo" },
-            { id: "gcp", kind: "cloud", x: 375, y: 205, label: "Horizon SDV Cloud", sub: "GCP + GKE + IaC" },
-            { id: "aaos", kind: "cockpit", x: 645, y: 115, label: "AAOS / AOSP Stream", sub: "ABFS + Cuttlefish" },
-            { id: "bsw", kind: "ecu", x: 645, y: 295, label: "Eclipse OpenBSW", sub: "POSIX / Embedded" },
-            { id: "portal", kind: "laptop", x: 865, y: 205, label: "Horizon Portal", sub: "Backstage UI" }
+            { id: "ecu", kind: "ecu-bench", x: 120, y: 205, label: "Legacy ECU Bench", sub: "Hardware Silo" },
+            { id: "gcp", kind: "gcp-cloud", x: 375, y: 205, label: "Horizon SDV Cloud", sub: "GCP + GKE + IaC" },
+            { id: "aaos", kind: "aaos-car", x: 645, y: 115, label: "AAOS / AOSP Stream", sub: "ABFS + Cuttlefish" },
+            { id: "bsw", kind: "openbsw-mcu", x: 645, y: 295, label: "Eclipse OpenBSW", sub: "POSIX / Embedded" },
+            { id: "portal", kind: "headlamp-portal", x: 865, y: 205, label: "Horizon Portal", sub: "Backstage UI" }
           ],
           edges: [
             { from: "ecu", to: "gcp" },
@@ -1896,12 +1904,12 @@
           overviewP1: "Horizon SDV orchestrates the complete software-defined vehicle lifecycle from Day-0 cloud provisioning to commit-time virtual testing and AI failure triage.",
           overviewP2: "Platform teams run ./deploy.sh -a to stand up GCP/GKE and Argo CD; vehicle engineers code in Cloud Workstations using the Horizon CLI, submit CLs to Gerrit, compile via ABFS, validate on Cuttlefish/MTK Connect, and triage failures with Antigravity/Gemini.",
           nodes: [
-            { id: "tf", kind: "rack", x: 115, y: 205, label: "Terraform + Argo", sub: "./deploy.sh -a" },
-            { id: "cws", kind: "laptop", x: 300, y: 115, label: "Cloud Workstation", sub: "Horizon CLI + IDE" },
-            { id: "ger", kind: "server", x: 300, y: 295, label: "Gerrit / GitHub", sub: "Keycloak SSO" },
-            { id: "ci", kind: "cloud", x: 545, y: 205, label: "CI + ABFS", sub: "Argo WF / Jenkins" },
-            { id: "test", kind: "cockpit", x: 790, y: 115, label: "Cuttlefish / MTK", sub: "CTS + WebRTC" },
-            { id: "ai", kind: "ai", x: 790, y: 295, label: "Antigravity / AI", sub: "MCP Triage" }
+            { id: "tf", kind: "terraform-iac", x: 115, y: 205, label: "Terraform + Argo", sub: "./deploy.sh -a" },
+            { id: "cws", kind: "cloud-workstation", x: 300, y: 115, label: "Cloud Workstation", sub: "Horizon CLI + IDE" },
+            { id: "ger", kind: "gerrit-review", x: 300, y: 295, label: "Gerrit / GitHub", sub: "Keycloak SSO" },
+            { id: "ci", kind: "abfs-casfs", x: 545, y: 205, label: "CI + ABFS", sub: "Argo WF / Jenkins" },
+            { id: "test", kind: "aaos-car", x: 790, y: 115, label: "Cuttlefish / MTK", sub: "CTS + WebRTC" },
+            { id: "ai", kind: "gemini-ai", x: 790, y: 295, label: "Antigravity / AI", sub: "MCP Triage" }
           ],
           edges: [
             { from: "tf", to: "cws" },
@@ -1993,10 +2001,10 @@
           overviewP1: "Automotive OEMs compete on cockpit experience, ADAS features, and OTA velocity — not on maintaining custom on-prem CI/CD plumbing. Horizon SDV eliminates hardware bottlenecks and static build-farm CapEx.",
           overviewP2: "With Apache-2.0 open-source governance, modular KCC + Helm adoption, and built-in Keycloak SSO, Headlamp, and Grafana observability, OEMs gain full architectural sovereignty with zero vendor lock-in.",
           nodes: [
-            { id: "shift", kind: "cockpit", x: 140, y: 205, label: "Left-Shift Virtual", sub: "Pre-Silicon Test" },
-            { id: "scale", kind: "cloud", x: 380, y: 205, label: "Elastic FinOps", sub: "Scale 0 -> N" },
-            { id: "open", kind: "server", x: 620, y: 205, label: "Apache-2.0 Open", sub: "Zero Lock-In" },
-            { id: "gov", kind: "ai", x: 845, y: 205, label: "Governance & AI", sub: "SSO + Triage" }
+            { id: "shift", kind: "ecu-bench", x: 140, y: 205, label: "Left-Shift Virtual", sub: "Pre-Silicon Test" },
+            { id: "scale", kind: "gke-cluster", x: 380, y: 205, label: "Elastic FinOps", sub: "Scale 0 -> N" },
+            { id: "open", kind: "mtk-connect", x: 620, y: 205, label: "Apache-2.0 Open", sub: "Zero Lock-In" },
+            { id: "gov", kind: "gemini-ai", x: 845, y: 205, label: "Governance & AI", sub: "SSO + Triage" }
           ],
           edges: [
             { from: "shift", to: "scale" },
@@ -2076,11 +2084,11 @@
           overviewP1: "Google's Another Build File System (ABFS) and CASFS 0.1.14 solve the #1 bottleneck in Android Automotive CI/CD: syncing 300GB+ AOSP repositories across thousands of Git projects.",
           overviewP2: "Horizon SDV 5.0 deploys ABFS as 3 modular GKE components: abfs-data-module (Cloud Spanner + GCS CAS), abfs-service-module (ABFS server + 3 uploaders), and abfs-client-module-ubuntu (CASFS stacked Linux kernel overlay with deferred path resolution & casfs.ctrl/tap tracking).",
           nodes: [
-            { id: "aosp", kind: "rack", x: 115, y: 205, label: "AOSP 14/15/16", sub: "300GB+ Manifest" },
-            { id: "svc", kind: "server", x: 320, y: 115, label: "abfs-service-module", sub: "Server + 3 Uploaders" },
-            { id: "data", kind: "db", x: 320, y: 295, label: "abfs-data-module", sub: "Spanner + GCS CAS" },
-            { id: "client", kind: "cloud", x: 590, y: 205, label: "abfs-client-ubuntu", sub: "CASFS 0.1.14 Overlay" },
-            { id: "pod", kind: "laptop", x: 845, y: 205, label: "aaos-builder-abfs", sub: "Zero-Patch Build" }
+            { id: "aosp", kind: "github-repo", x: 115, y: 205, label: "AOSP 14/15/16", sub: "300GB+ Manifest" },
+            { id: "svc", kind: "abfs-casfs", x: 320, y: 115, label: "abfs-service-module", sub: "Server + 3 Uploaders" },
+            { id: "data", kind: "gcs-bucket", x: 320, y: 295, label: "abfs-data-module", sub: "Spanner + GCS CAS" },
+            { id: "client", kind: "abfs-casfs", x: 590, y: 205, label: "abfs-client-ubuntu", sub: "CASFS 0.1.14 Overlay" },
+            { id: "pod", kind: "jenkins-ci", x: 845, y: 205, label: "aaos-builder-abfs", sub: "Zero-Patch Build" }
           ],
           edges: [
             { from: "aosp", to: "svc" },
@@ -2161,10 +2169,10 @@
           overviewP1: "Horizon SDV's entire Google Cloud foundation is codified in modular Terraform stacks under terraform/ and orchestrated via ./deploy.sh (and Cloud Build deployment scripts in .agents/plugins/horizon-ops/).",
           overviewP2: "Remote state is locked in GCS, Workload Identity bindings are codified in Terraform, and sub-environments let teams spin up isolated dev/staging SDV stacks from the same codebase.",
           nodes: [
-            { id: "state", kind: "db", x: 140, y: 205, label: "GCS TF State", sub: "Encrypted Lock" },
-            { id: "tf", kind: "rack", x: 385, y: 205, label: "./deploy.sh", sub: "Terraform Graph" },
-            { id: "net", kind: "cloud", x: 635, y: 120, label: "VPC & Cloud DNS", sub: "Private Networking" },
-            { id: "ar", kind: "server", x: 635, y: 290, label: "Artifact Registry", sub: "Pinned Images" }
+            { id: "state", kind: "gcs-bucket", x: 140, y: 205, label: "GCS TF State", sub: "Encrypted Lock" },
+            { id: "tf", kind: "terraform-iac", x: 385, y: 205, label: "./deploy.sh", sub: "Terraform Graph" },
+            { id: "net", kind: "gcp-cloud", x: 635, y: 120, label: "VPC & Cloud DNS", sub: "Private Networking" },
+            { id: "ar", kind: "gke-cluster", x: 635, y: 290, label: "Artifact Registry", sub: "Pinned Images" }
           ],
           edges: [
             { from: "state", to: "tf" },
@@ -2229,10 +2237,10 @@
           overviewP1: "GKE provides the elastic Kubernetes runtime with specialized node pools for core services, ABFS NVMe caching, and nested virtualization, while Kubernetes Config Connector (KCC) manages GCP resources as Kubernetes CRDs.",
           overviewP2: "Argo CD continuously reconciles gitops/ using the App-of-Apps pattern, automatically syncing Helm charts and self-healing any manual cluster drift.",
           nodes: [
-            { id: "git", kind: "server", x: 135, y: 205, label: "gitops/ Repo", sub: "Git Source of Truth" },
-            { id: "argo", kind: "cloud", x: 385, y: 205, label: "Argo CD", sub: "App-of-Apps Sync" },
-            { id: "kcc", kind: "db", x: 650, y: 115, label: "Config Connector", sub: "GCP Spanner / GCS" },
-            { id: "gke", kind: "rack", x: 650, y: 295, label: "GKE Node Pools", sub: "Keyless WI + Pods" }
+            { id: "git", kind: "github-repo", x: 135, y: 205, label: "gitops/ Repo", sub: "Git Source of Truth" },
+            { id: "argo", kind: "argocd-gitops", x: 385, y: 205, label: "Argo CD", sub: "App-of-Apps Sync" },
+            { id: "kcc", kind: "terraform-iac", x: 650, y: 115, label: "Config Connector", sub: "GCP Spanner / GCS" },
+            { id: "gke", kind: "gke-cluster", x: 650, y: 295, label: "GKE Node Pools", sub: "Keyless WI + Pods" }
           ],
           edges: [
             { from: "git", to: "argo" },
@@ -2296,10 +2304,10 @@
           overviewP1: "The Horizon Developer Portal (built on Backstage) is the single pane of glass for SDV developers and platform admins — providing service discovery, Module Manager administration, and Swagger API docs.",
           overviewP2: "The companion Horizon CLI (documented in 03_horizon-cli.md and agent-plugins/horizon-sdv/skills/horizon-cli/) lets developers and AI agents manage Cloud Workstations, query module status, and interact with platform APIs from the terminal.",
           nodes: [
-            { id: "dev", kind: "laptop", x: 135, y: 205, label: "Developer / Admin", sub: "Browser & Terminal" },
-            { id: "portal", kind: "cockpit", x: 390, y: 120, label: "Horizon Portal", sub: "Backstage UI" },
-            { id: "cli", kind: "server", x: 390, y: 290, label: "Horizon CLI", sub: "Terminal & Agent Skill" },
-            { id: "api", kind: "cloud", x: 750, y: 205, label: "Horizon API", sub: "Swagger + Module Mgr" }
+            { id: "dev", kind: "laptop-dev", x: 135, y: 205, label: "Developer / Admin", sub: "Browser & Terminal" },
+            { id: "portal", kind: "headlamp-portal", x: 390, y: 120, label: "Horizon Portal", sub: "Backstage UI" },
+            { id: "cli", kind: "laptop-dev", x: 390, y: 290, label: "Horizon CLI", sub: "Terminal & Agent Skill" },
+            { id: "api", kind: "gke-cluster", x: 750, y: 205, label: "Horizon API", sub: "Swagger + Module Mgr" }
           ],
           edges: [
             { from: "dev", to: "portal" },
@@ -2365,10 +2373,10 @@
           overviewP1: "Keycloak acts as the centralized Identity & Access Management (IAM) broker for Horizon SDV, federating with Google Identity Provider or corporate OIDC/SAML directories.",
           overviewP2: "Fine-grained Keycloak groups control access across Argo CD, Gerrit, Jenkins, MTK Connect, Grafana, Headlamp, and the MCP Gateway Registry — backed by proactive security advisories like HRZ-SEC-2026-001.",
           nodes: [
-            { id: "idp", kind: "cloud", x: 135, y: 205, label: "Google / Corp IdP", sub: "Upstream OAuth2" },
-            { id: "kc", kind: "server", x: 390, y: 205, label: "Keycloak OIDC", sub: "RBAC Group Claims" },
-            { id: "apps", kind: "rack", x: 660, y: 115, label: "SDV Toolchain", sub: "Gerrit / Jenkins / Argo" },
-            { id: "obs", kind: "cockpit", x: 660, y: 295, label: "Headlamp & Grafana", sub: "Scoped Observability" }
+            { id: "idp", kind: "gcp-cloud", x: 135, y: 205, label: "Google / Corp IdP", sub: "Upstream OAuth2" },
+            { id: "kc", kind: "keycloak-iam", x: 390, y: 205, label: "Keycloak OIDC", sub: "RBAC Group Claims" },
+            { id: "apps", kind: "gerrit-review", x: 660, y: 115, label: "SDV Toolchain", sub: "Gerrit / Jenkins / Argo" },
+            { id: "obs", kind: "headlamp-portal", x: 660, y: 295, label: "Headlamp & Grafana", sub: "Scoped Observability" }
           ],
           edges: [
             { from: "idp", to: "kc" },
@@ -2434,10 +2442,10 @@
           overviewP1: "Horizon SDV supports both Gerrit Code Review (for authentic Android-scale multi-repo AOSP patchset reviews) and GitHub App integration (for GitOps, OpenBSW, and enterprise repositories).",
           overviewP2: "Automated mirroring jobs keep internal AOSP mirrors synchronized with upstream Google sources while webhooks trigger immediate pre-submit CI builds on every CL or PR.",
           nodes: [
-            { id: "dev", kind: "laptop", x: 135, y: 205, label: "Developer IDE", sub: "repo upload / git push" },
-            { id: "ger", kind: "rack", x: 400, y: 115, label: "Gerrit Server", sub: "1,000+ AOSP Repos" },
-            { id: "gh", kind: "server", x: 400, y: 295, label: "GitHub App", sub: "GitOps & OpenBSW" },
-            { id: "ci", kind: "cloud", x: 760, y: 205, label: "CI Trigger", sub: "Verified +1 Gate" }
+            { id: "dev", kind: "laptop-dev", x: 135, y: 205, label: "Developer IDE", sub: "repo upload / git push" },
+            { id: "ger", kind: "gerrit-review", x: 400, y: 115, label: "Gerrit Server", sub: "1,000+ AOSP Repos" },
+            { id: "gh", kind: "github-repo", x: 400, y: 295, label: "GitHub App", sub: "GitOps & OpenBSW" },
+            { id: "ci", kind: "jenkins-ci", x: 760, y: 205, label: "CI Trigger", sub: "Verified +1 Gate" }
           ],
           edges: [
             { from: "dev", to: "ger" },
@@ -2502,11 +2510,11 @@
           overviewP1: "Horizon SDV provides two complementary cloud-native CI engines on GKE: Jenkins LTS (configured via JCasC and automated SEED_WORKLOAD jobs) and Kubernetes-native Argo Workflows + Argo Events.",
           overviewP2: "Both engines execute builds inside clean-room ephemeral GKE pods, support warmed build caches or ABFS mounts, and archive artifacts with automated GCS metadata lifecycle utilities.",
           nodes: [
-            { id: "evt", kind: "server", x: 130, y: 205, label: "Webhook / Seed", sub: "Event Trigger" },
-            { id: "argo", kind: "cloud", x: 385, y: 115, label: "Argo Workflows", sub: "K8s DAG Templates" },
-            { id: "jenk", kind: "rack", x: 385, y: 295, label: "Jenkins LTS", sub: "JCasC + Seed Jobs" },
-            { id: "pod", kind: "server", x: 640, y: 205, label: "Ephemeral Pod", sub: "ABFS / Warm Cache" },
-            { id: "gcs", kind: "db", x: 855, y: 205, label: "GCS Artifacts", sub: "Metadata Lifecycle" }
+            { id: "evt", kind: "gerrit-review", x: 130, y: 205, label: "Webhook / Seed", sub: "Event Trigger" },
+            { id: "argo", kind: "argocd-gitops", x: 385, y: 115, label: "Argo Workflows", sub: "K8s DAG Templates" },
+            { id: "jenk", kind: "jenkins-ci", x: 385, y: 295, label: "Jenkins LTS", sub: "JCasC + Seed Jobs" },
+            { id: "pod", kind: "gke-cluster", x: 640, y: 205, label: "Ephemeral Pod", sub: "ABFS / Warm Cache" },
+            { id: "gcs", kind: "gcs-bucket", x: 855, y: 205, label: "GCS Artifacts", sub: "Metadata Lifecycle" }
           ],
           edges: [
             { from: "evt", to: "argo" },
@@ -2585,10 +2593,10 @@
           overviewP1: "Horizon SDV replaces expensive, slow-to-provision developer laptops with Google Cloud Workstations — high-powered cloud IDEs running inside the private OEM VPC.",
           overviewP2: "Custom container images ship pre-loaded with Android Studio for Platform (ASfP), Code OSS, Horizon CLI, ABFS mounts, and built-in MCP server integration for AI-assisted coding.",
           nodes: [
-            { id: "user", kind: "laptop", x: 135, y: 205, label: "Engineer Browser", sub: "Zero Local IP" },
-            { id: "img", kind: "server", x: 390, y: 115, label: "Workstation Image", sub: "ASfP + Code OSS" },
-            { id: "cws", kind: "cloud", x: 560, y: 235, label: "Cloud Workstation", sub: "Private VPC + ABFS" },
-            { id: "mcp", kind: "ai", x: 840, y: 205, label: "IDE MCP Servers", sub: "AI Coding Assist" }
+            { id: "user", kind: "laptop-dev", x: 135, y: 205, label: "Engineer Browser", sub: "Zero Local IP" },
+            { id: "img", kind: "gcs-bucket", x: 390, y: 115, label: "Workstation Image", sub: "ASfP + Code OSS" },
+            { id: "cws", kind: "cloud-workstation", x: 560, y: 235, label: "Cloud Workstation", sub: "Private VPC + ABFS" },
+            { id: "mcp", kind: "mcp-gateway", x: 840, y: 205, label: "IDE MCP Servers", sub: "AI Coding Assist" }
           ],
           edges: [
             { from: "user", to: "cws" },
@@ -2652,10 +2660,10 @@
           overviewP1: "Cuttlefish is Google's configurable virtual Android device. Horizon SDV automates Cuttlefish VM templates (cf_instance_template.md) and on-demand CVD launches (cvd_launcher.md) with nested KVM virtualization.",
           overviewP2: "Every AAOS build can boot an interactive virtual cockpit in the cloud, inject virtual Vehicle HAL (VHAL) signals, and run automated Android compatibility tests without waiting for physical head units.",
           nodes: [
-            { id: "img", kind: "db", x: 135, y: 205, label: "AAOS Build", sub: "GCS System Image" },
-            { id: "cvd", kind: "cockpit", x: 400, y: 205, label: "Cuttlefish CVD", sub: "Nested KVM VM" },
-            { id: "vhal", kind: "ecu", x: 700, y: 115, label: "Virtual VHAL", sub: "Speed / Gear / HVAC" },
-            { id: "ui", kind: "laptop", x: 700, y: 295, label: "SurfaceFlinger IVI", sub: "Multi-Display UI" }
+            { id: "img", kind: "gcs-bucket", x: 135, y: 205, label: "AAOS Build", sub: "GCS System Image" },
+            { id: "cvd", kind: "aaos-car", x: 400, y: 205, label: "Cuttlefish CVD", sub: "Nested KVM VM" },
+            { id: "vhal", kind: "openbsw-mcu", x: 700, y: 115, label: "Virtual VHAL", sub: "Speed / Gear / HVAC" },
+            { id: "ui", kind: "perfetto-trace", x: 700, y: 295, label: "SurfaceFlinger IVI", sub: "Multi-Display UI" }
           ],
           edges: [
             { from: "img", to: "cvd" },
@@ -2718,10 +2726,10 @@
           overviewP1: "Accenture's MTK Connect (v1.13.0) provides a unified testbench and device farm portal for both cloud-hosted Cuttlefish virtual devices and physical Hardware-in-the-Loop (HIL) benches.",
           overviewP2: "Engineers book testbenches in the browser, interact with live screens via WebRTC, attach remote ADB tunnels from their workstation, and run automated Tradefed CTS compliance suites.",
           nodes: [
-            { id: "ui", kind: "laptop", x: 135, y: 205, label: "MTK Portal UI", sub: "Book Testbench" },
-            { id: "mtk", kind: "cloud", x: 390, y: 205, label: "MTK Connect v1.13", sub: "WebRTC + ADB Tunnel" },
-            { id: "cts", kind: "server", x: 665, y: 115, label: "Tradefed CTS", sub: "cts_execution" },
-            { id: "hil", kind: "rack", x: 665, y: 295, label: "Virtual & HIL", sub: "Cuttlefish / SoC" }
+            { id: "ui", kind: "laptop-dev", x: 135, y: 205, label: "MTK Portal UI", sub: "Book Testbench" },
+            { id: "mtk", kind: "mtk-connect", x: 390, y: 205, label: "MTK Connect v1.13", sub: "WebRTC + ADB Tunnel" },
+            { id: "cts", kind: "perfetto-trace", x: 665, y: 115, label: "Tradefed CTS", sub: "cts_execution" },
+            { id: "hil", kind: "ecu-bench", x: 665, y: 295, label: "Virtual & HIL", sub: "Cuttlefish / SoC" }
           ],
           edges: [
             { from: "ui", to: "mtk" },
@@ -2786,10 +2794,10 @@
           overviewP1: "A Software-Defined Vehicle encompasses far more than Android infotainment. Horizon SDV's Eclipse OpenBSW stream delivers a complete cloud-native CI/CD pipeline for C++ embedded Basic Software (BSW).",
           overviewP2: "Developers compile OpenBSW via bsw_builder, generate automated unit-test code coverage reports, and execute interactive POSIX virtual ECU applications inside MTK Connect testbenches.",
           nodes: [
-            { id: "src", kind: "laptop", x: 135, y: 205, label: "OpenBSW C++", sub: "Embedded BSW Repo" },
-            { id: "bld", kind: "server", x: 390, y: 205, label: "bsw_builder", sub: "CMake + Ninja + Cov" },
-            { id: "posix", kind: "ecu", x: 670, y: 115, label: "POSIX vECU", sub: "Cloud Execution" },
-            { id: "mtk", kind: "cockpit", x: 670, y: 295, label: "MTK Testbench", sub: "Interactive BSW UI" }
+            { id: "src", kind: "github-repo", x: 135, y: 205, label: "OpenBSW C++", sub: "Embedded BSW Repo" },
+            { id: "bld", kind: "jenkins-ci", x: 390, y: 205, label: "bsw_builder", sub: "CMake + Ninja + Cov" },
+            { id: "posix", kind: "openbsw-mcu", x: 670, y: 115, label: "POSIX vECU", sub: "Cloud Execution" },
+            { id: "mtk", kind: "mtk-connect", x: 670, y: 295, label: "MTK Testbench", sub: "Interactive BSW UI" }
           ],
           edges: [
             { from: "src", to: "bld" },
@@ -2853,10 +2861,10 @@
           overviewP1: "Horizon SDV 5.0 embeds governed Agentic AI across the entire SDV lifecycle. Antigravity 2.0 (AI_REVIEW_RUNTIME=agy) and Gemini perform read-only, evidence-backed build and CTS triage.",
           overviewP2: "The rich agent-plugins/ catalog ships specialized domain skills: aaos-platform, openbsw-platform, perfetto-profiler, horizon-sdv, and automotive-software (C++-to-Rust migration, ISO 26262 MC/DC, FFI isolation & SW-FMEA).",
           nodes: [
-            { id: "ci", kind: "rack", x: 125, y: 205, label: "CI / CTS / Trace", sub: "Logs & Perfetto" },
-            { id: "mcp", kind: "server", x: 380, y: 205, label: "MCP Gateway", sub: "Keycloak RBAC" },
-            { id: "agy", kind: "ai", x: 645, y: 115, label: "Antigravity / Gemini", sub: "Read-Only Triage" },
-            { id: "plug", kind: "ecu", x: 645, y: 295, label: "Agent Plugins", sub: "AAOS / BSW / ISO 26262" }
+            { id: "ci", kind: "perfetto-trace", x: 125, y: 205, label: "CI / CTS / Trace", sub: "Logs & Perfetto" },
+            { id: "mcp", kind: "mcp-gateway", x: 380, y: 205, label: "MCP Gateway", sub: "Keycloak RBAC" },
+            { id: "agy", kind: "gemini-ai", x: 645, y: 115, label: "Antigravity / Gemini", sub: "Read-Only Triage" },
+            { id: "plug", kind: "agent-plugins", x: 645, y: 295, label: "Agent Plugins", sub: "AAOS / BSW / ISO 26262" }
           ],
           edges: [
             { from: "ci", to: "mcp" },
@@ -3368,91 +3376,289 @@
       }
 
       /* =========================================================================
-         CENTER STAGE: ISOMETRIC ARCHITECTURE SVG (NON-OVERLAPPING PILLS)
+         21 BESPOKE 3D ISOMETRIC ENGINEERING ILLUSTRATIONS (PROTOCOL EXPLORER STYLE)
          ========================================================================= */
-      function renderMainStage() {
-        var wrap = document.getElementById("stageCanvasWrap");
-        if (!wrap) return;
-        document.getElementById("btnViewArch").classList.toggle("active", state.view === "arch");
-        document.getElementById("btnViewSeq").classList.toggle("active", state.view === "seq");
+      function drawIsoIcon(type, isActive, accent) {
+        var st = isActive && accent ? accent : "var(--iso-stroke)";
+        var top = "var(--iso-top)";
+        var left = "var(--iso-left)";
+        var right = "var(--iso-right)";
 
-        var mod = MODULES[state.modIdx];
-        if (state.view === "arch") {
-          wrap.innerHTML = buildIsometricSVG(mod);
-          if (state.stepIdx > 0) {
-            animatePacketAlongStep(mod, mod.steps[state.stepIdx - 1]);
-          }
-        } else {
-          wrap.innerHTML = buildSequenceSVG(mod);
-        }
-      }
+        switch (type) {
+          /* 1. Open isometric developer laptop with tilted screen, >_ prompt & keyboard grid */
+          case "laptop-dev":
+            return (
+              '<polygon points="-32,8 0,24 32,8 0,-8" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" stroke-linejoin="round" />' +
+              '<polygon points="-32,8 0,24 0,27 -32,11" fill="' + right + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="32,8 0,24 0,27 32,11" fill="' + right + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="-24,-22 4,-36 26,-25 -2,-11" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" stroke-linejoin="round" />' +
+              '<polygon points="-24,-22 -2,-11 -2,4 -24,-7" fill="' + right + '" stroke="' + st + '" stroke-width="1.5" stroke-linejoin="round" />' +
+              '<polygon points="-20,-18 -5,-10 -5,0 -20,-8" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1" />' +
+              '<polyline points="-17,-14 -14,-11 -17,-9" fill="none" stroke="var(--emerald)" stroke-width="1.4" stroke-linecap="round" />' +
+              '<line x1="-12" y1="-9" x2="-8" y2="-7" stroke="' + st + '" stroke-width="1.2" />' +
+              '<line x1="-18" y1="6" x2="10" y2="-8" stroke="' + st + '" stroke-width="1" opacity="0.55" />' +
+              '<line x1="-12" y1="10" x2="16" y2="-4" stroke="' + st + '" stroke-width="1" opacity="0.55" />' +
+              '<polygon points="-5,14 4,18 11,15 2,11" fill="' + top + '" stroke="' + st + '" stroke-width="1" />'
+            );
 
-      function drawIsoIcon(kind) {
-        if (kind === "laptop") {
-          return (
-            '<polygon points="-28,6 0,20 28,6 0,-8" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="-24,-18 4,-32 24,-22 -4,-8" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="-24,-18 -4,-8 -4,4 -24,-6" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.3" />' +
-            '<line x1="-14" y1="-13" x2="10" y2="-25" stroke="var(--iso-stroke)" stroke-width="1" opacity="0.6" />'
-          );
+          /* 2. Legacy automotive hardware ECU bench with metallic housing, CAN pins & oscilloscope */
+          case "ecu-bench":
+            return (
+              '<polygon points="0,-24 30,-9 0,6 -30,-9" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-30,-9 0,6 0,22 -30,7" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="30,-9 0,6 0,22 30,7" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-24,-4 -4,6 -4,17 -24,7" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1.2" />' +
+              '<polyline points="-22,3 -18,1 -15,8 -11,-1 -7,9 -5,7" fill="none" stroke="var(--emerald)" stroke-width="1.5" stroke-linejoin="round" />' +
+              '<line x1="8" y1="10" x2="8" y2="16" stroke="var(--amber)" stroke-width="1.8" />' +
+              '<line x1="14" y1="7" x2="14" y2="13" stroke="var(--amber)" stroke-width="1.8" />' +
+              '<line x1="20" y1="4" x2="20" y2="10" stroke="var(--amber)" stroke-width="1.8" />' +
+              '<line x1="-16" y1="-12" x2="10" y2="-12" stroke="' + st + '" stroke-width="1.1" opacity="0.5" />'
+            );
+
+          /* 3. Fluffy isometric Google Cloud silhouette with internal network arcs */
+          case "gcp-cloud":
+            return (
+              '<path d="M-24,10 C-33,10 -36,-2 -27,-7 C-27,-19 -12,-27 1,-22 C9,-29 24,-24 25,-12 C34,-9 34,6 24,10 Z" fill="' + top + '" stroke="' + st + '" stroke-width="1.7" stroke-linejoin="round" />' +
+              '<path d="M-22,10 L22,10 C22,16 -22,16 -22,10 Z" fill="' + left + '" stroke="' + st + '" stroke-width="1.2" opacity="0.7" />' +
+              '<path d="M-12,-4 Q0,-14 12,-4" fill="none" stroke="' + st + '" stroke-width="1.3" stroke-dasharray="3 2" />' +
+              '<circle cx="-12" cy="-3" r="2.6" fill="var(--cobalt)" />' +
+              '<circle cx="0" cy="-10" r="2.6" fill="var(--emerald)" />' +
+              '<circle cx="12" cy="-3" r="2.6" fill="var(--amber)" />'
+            );
+
+          /* 4. Isometric hexagonal GKE platform with 3 container pods & 7-spoke K8s wheel */
+          case "gke-cluster":
+            return (
+              '<polygon points="0,-16 32,0 0,16 -32,0" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-32,0 0,16 0,23 -32,7" fill="' + left + '" stroke="' + st + '" stroke-width="1.5" />' +
+              '<polygon points="32,0 0,16 0,23 32,7" fill="' + right + '" stroke="' + st + '" stroke-width="1.5" />' +
+              '<polygon points="-14,-16 -4,-21 6,-16 -4,-11" fill="' + top + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="-14,-16 -4,-11 -4,-2 -14,-7" fill="' + left + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="6,-16 -4,-11 -4,-2 6,-7" fill="' + right + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="4,-24 14,-29 24,-24 14,-19" fill="' + top + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="4,-24 14,-19 14,-10 4,-15" fill="' + left + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<polygon points="24,-24 14,-19 14,-10 24,-15" fill="' + right + '" stroke="' + st + '" stroke-width="1.3" />' +
+              '<circle cx="-2" cy="3" r="6" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1.5" />' +
+              '<circle cx="-2" cy="3" r="2" fill="' + st + '" />' +
+              '<line x1="-2" y1="-4" x2="-2" y2="10" stroke="' + st + '" stroke-width="1.1" />' +
+              '<line x1="-8" y1="3" x2="4" y2="3" stroke="' + st + '" stroke-width="1.1" />'
+            );
+
+          /* 5. Signature 3-block interlocking isometric Terraform prism stack */
+          case "terraform-iac":
+            return (
+              '<polygon points="-24,-22 -8,-14 -8,0 -24,-8" fill="' + left + '" stroke="var(--purple)" stroke-width="1.6" />' +
+              '<polygon points="-4,-12 12,-4 12,10 -4,2" fill="' + top + '" stroke="var(--purple)" stroke-width="1.6" />' +
+              '<polygon points="15,-4 31,-12 31,2 15,10" fill="' + right + '" stroke="var(--purple)" stroke-width="1.6" />' +
+              '<polygon points="-4,5 12,13 12,26 -4,18" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<line x1="-20" y1="-15" x2="-12" y2="-11" stroke="var(--purple)" stroke-width="1.2" opacity="0.6" />' +
+              '<line x1="0" y1="-4" x2="8" y2="0" stroke="var(--purple)" stroke-width="1.2" opacity="0.6" />'
+            );
+
+          /* 6. Isometric Argo CD GitOps controller base with dual circular sync arrows & YAML card */
+          case "argocd-gitops":
+            return (
+              '<polygon points="0,-16 30,-1 0,14 -30,-1" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-30,-1 0,14 0,23 -30,8" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="30,-1 0,14 0,23 30,8" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<rect x="-13" y="-30" width="26" height="19" rx="3" fill="var(--bg-stage)" stroke="var(--emerald)" stroke-width="1.6" />' +
+              '<path d="M-6,-22 A6,6 0 0,1 6,-22" fill="none" stroke="var(--emerald)" stroke-width="1.6" />' +
+              '<polygon points="6,-22 3,-25 8,-25" fill="var(--emerald)" />' +
+              '<path d="M6,-18 A6,6 0 0,1 -6,-18" fill="none" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-6,-18 -3,-15 -8,-15" fill="' + st + '" />'
+            );
+
+          /* 7. Isometric GitHub code repository vault with Git branch-and-merge node graph */
+          case "github-repo":
+            return (
+              '<polygon points="0,-30 26,-17 0,-4 -26,-17" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-26,-17 0,-4 0,22 -26,9" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="26,-17 0,-4 0,22 26,9" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<line x1="-17" y1="-7" x2="-17" y2="11" stroke="' + st + '" stroke-width="1.6" />' +
+              '<path d="M-17,-3 C-10,-1 -8,2 -8,7" fill="none" stroke="var(--emerald)" stroke-width="1.5" />' +
+              '<circle cx="-17" cy="-7" r="2.4" fill="' + st + '" />' +
+              '<circle cx="-17" cy="11" r="2.4" fill="' + st + '" />' +
+              '<circle cx="-8" cy="7" r="2.4" fill="var(--emerald)" />'
+            );
+
+          /* 8. Isometric Gerrit code review tower with green + / red - diff bars & +2 approval badge */
+          case "gerrit-review":
+            return (
+              '<polygon points="0,-32 24,-20 0,-8 -24,-20" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-24,-20 0,-8 0,22 -24,10" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="24,-20 0,-8 0,22 24,10" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<line x1="-19" y1="-9" x2="-5" y2="-2" stroke="var(--emerald)" stroke-width="2.4" stroke-linecap="round" />' +
+              '<line x1="-19" y1="-2" x2="-9" y2="3" stroke="var(--rose)" stroke-width="2.4" stroke-linecap="round" />' +
+              '<line x1="-19" y1="5" x2="-6" y2="11" stroke="var(--emerald)" stroke-width="2.4" stroke-linecap="round" />' +
+              '<rect x="5" y="-6" width="18" height="12" rx="3" fill="var(--emerald)" />' +
+              '<text x="14" y="3" text-anchor="middle" font-family="var(--font-mono)" font-size="8.5" font-weight="800" fill="#ffffff">+2</text>'
+            );
+
+          /* 9. Isometric Jenkins CI build orchestrator tower with interlocking gears & pipeline LEDs */
+          case "jenkins-ci":
+            return (
+              '<polygon points="0,-32 25,-19 0,-6 -25,-19" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-25,-19 0,-6 0,22 -25,9" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="25,-19 0,-6 0,22 25,9" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<circle cx="-12" cy="2" r="6.5" fill="var(--bg-stage)" stroke="var(--amber)" stroke-width="2" stroke-dasharray="3 2" />' +
+              '<circle cx="-12" cy="2" r="2.2" fill="var(--amber)" />' +
+              '<circle cx="12" cy="-2" r="2.4" fill="var(--emerald)" />' +
+              '<circle cx="12" cy="5" r="2.4" fill="var(--amber)" />' +
+              '<circle cx="12" cy="12" r="2.4" fill="' + st + '" />'
+            );
+
+          /* 10. Isometric ABFS / CASFS virtual filesystem stack with FUSE bridge & SHA-256 cubes */
+          case "abfs-casfs":
+            return (
+              '<path d="M-24,-6 L-24,14 A24,10 0 0,0 24,14 L24,-6 Z" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<ellipse cx="0" cy="-6" rx="24" ry="10" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<path d="M-24,4 A24,10 0 0,0 24,4" fill="none" stroke="' + st + '" stroke-width="1.2" stroke-dasharray="3 2" />' +
+              '<polygon points="-14,-22 -4,-27 6,-22 -4,-17" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4" />' +
+              '<polygon points="2,-16 12,-21 22,-16 12,-11" fill="' + top + '" stroke="' + st + '" stroke-width="1.4" />' +
+              '<polyline points="-4,-9 0,-5 4,-9" fill="none" stroke="var(--emerald)" stroke-width="1.8" stroke-linecap="round" />' +
+              '<line x1="0" y1="-15" x2="0" y2="-5" stroke="var(--emerald)" stroke-width="1.8" />'
+            );
+
+          /* 11. Isometric GCS cloud object storage bucket / layered artifact discs */
+          case "gcs-bucket":
+            return (
+              '<path d="M-22,-16 L-22,14 A22,9 0 0,0 22,14 L22,-16 Z" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<ellipse cx="0" cy="-16" rx="22" ry="9" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<path d="M-22,-6 A22,9 0 0,0 22,-6" fill="none" stroke="' + st + '" stroke-width="1.3" />' +
+              '<path d="M-22,4 A22,9 0 0,0 22,4" fill="none" stroke="' + st + '" stroke-width="1.3" />' +
+              '<circle cx="0" cy="-16" r="3" fill="' + st + '" />'
+            );
+
+          /* 12. Isometric stylized AAOS vehicle / digital cockpit on virtualized cloud pad */
+          case "aaos-car":
+            return (
+              '<polygon points="0,-6 34,11 0,26 -34,11" fill="' + left + '" stroke="' + st + '" stroke-width="1.3" stroke-dasharray="3 2" />' +
+              '<path d="M-24,6 L-18,-6 L-4,-15 L14,-14 L24,-2 L26,8 L14,14 L-16,14 Z" fill="' + top + '" stroke="' + st + '" stroke-width="1.7" stroke-linejoin="round" />' +
+              '<polygon points="-14,-4 -3,-11 11,-10 17,-2 -4,3" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.4" />' +
+              '<circle cx="-13" cy="11" r="4.2" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1.6" />' +
+              '<circle cx="14" cy="11" r="4.2" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1.6" />'
+            );
+
+          /* 13. Isometric automotive MCU chip package with IC pins on all 4 edges (Eclipse OpenBSW) */
+          case "openbsw-mcu":
+            return (
+              '<line x1="-22" y1="-2" x2="-30" y2="2" stroke="' + st + '" stroke-width="1.7" />' +
+              '<line x1="-14" y1="3" x2="-22" y2="7" stroke="' + st + '" stroke-width="1.7" />' +
+              '<line x1="-6" y1="8" x2="-14" y2="12" stroke="' + st + '" stroke-width="1.7" />' +
+              '<line x1="22" y1="-2" x2="30" y2="2" stroke="' + st + '" stroke-width="1.7" />' +
+              '<line x1="14" y1="3" x2="22" y2="7" stroke="' + st + '" stroke-width="1.7" />' +
+              '<line x1="6" y1="8" x2="14" y2="12" stroke="' + st + '" stroke-width="1.7" />' +
+              '<polygon points="0,-24 26,-11 0,2 -26,-11" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-26,-11 0,2 0,12 -26,-1" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="26,-11 0,2 0,12 26,-1" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="0,-17 11,-11 0,-5 -11,-11" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.4" />'
+            );
+
+          /* 14. Isometric MTK Connect multi-device testbench rack with paired screens & WebRTC waves */
+          case "mtk-connect":
+            return (
+              '<rect x="-28" y="-18" width="26" height="24" rx="3" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<rect x="2" y="-18" width="26" height="24" rx="3" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<line x1="-22" y1="-8" x2="-8" y2="-8" stroke="var(--emerald)" stroke-width="1.8" />' +
+              '<line x1="-22" y1="-2" x2="-12" y2="-2" stroke="' + st + '" stroke-width="1.4" />' +
+              '<line x1="8" y1="-8" x2="22" y2="-8" stroke="var(--amber)" stroke-width="1.8" />' +
+              '<line x1="8" y1="-2" x2="18" y2="-2" stroke="' + st + '" stroke-width="1.4" />' +
+              '<polygon points="-30,10 30,10 24,18 -24,18" fill="' + right + '" stroke="' + st + '" stroke-width="1.4" />' +
+              '<path d="M-7,-24 Q0,-31 7,-24" fill="none" stroke="var(--emerald)" stroke-width="1.5" />' +
+              '<path d="M-12,-28 Q0,-38 12,-28" fill="none" stroke="var(--emerald)" stroke-width="1.3" opacity="0.7" />'
+            );
+
+          /* 15. Isometric Keycloak identity security gateway with shield & keyhole emblem */
+          case "keycloak-iam":
+            return (
+              '<polygon points="0,-8 28,6 0,20 -28,6" fill="' + left + '" stroke="' + st + '" stroke-width="1.4" />' +
+              '<path d="M0,-30 L20,-22 L20,-5 C20,7 11,15 0,20 C-11,15 -20,7 -20,-5 L-20,-22 Z" fill="' + top + '" stroke="' + st + '" stroke-width="1.8" stroke-linejoin="round" />' +
+              '<circle cx="0" cy="-9" r="4.5" fill="var(--bg-stage)" stroke="var(--emerald)" stroke-width="1.6" />' +
+              '<path d="M-2,-5 L2,-5 L3,5 L-3,5 Z" fill="var(--emerald)" />'
+            );
+
+          /* 16. Isometric MCP Gateway router appliance with dual upright antennas & status LEDs */
+          case "mcp-gateway":
+            return (
+              '<line x1="-14" y1="-12" x2="-14" y2="-32" stroke="' + st + '" stroke-width="2" stroke-linecap="round" />' +
+              '<circle cx="-14" cy="-33" r="2.5" fill="var(--emerald)" />' +
+              '<line x1="14" y1="-12" x2="14" y2="-32" stroke="' + st + '" stroke-width="2" stroke-linecap="round" />' +
+              '<circle cx="14" cy="-33" r="2.5" fill="var(--cobalt)" />' +
+              '<polygon points="0,-20 28,-6 0,8 -28,-6" fill="' + top + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="-28,-6 0,8 0,19 -28,5" fill="' + left + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<polygon points="28,-6 0,8 0,19 28,5" fill="' + right + '" stroke="' + st + '" stroke-width="1.6" />' +
+              '<circle cx="-16" cy="5" r="2.2" fill="var(--emerald)" />' +
+              '<circle cx="-9" cy="8.5" r="2.2" fill="var(--amber)" />' +
+              '<circle cx="-2" cy="12" r="2.2" fill="' + st + '" />'
+            );
+
+          /* 17. Faceted 4-point Gemini AI star/crystal levitating above compute pedestal */
+          case "gemini-ai":
+            return (
+              '<polygon points="0,4 24,16 0,26 -24,16" fill="' + left + '" stroke="var(--purple)" stroke-width="1.4" />' +
+              '<ellipse cx="0" cy="-8" rx="22" ry="7" fill="none" stroke="var(--purple)" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7" />' +
+              '<path d="M0,-32 L6,-14 L24,-8 L6,-2 L0,14 L-6,-2 L-24,-8 L-6,-14 Z" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.8" stroke-linejoin="round" />' +
+              '<circle cx="0" cy="-8" r="3.5" fill="var(--purple)" />'
+            );
+
+          /* 18. Isometric modular Agent Plugins deck with 3 interlocking cartridge modules */
+          case "agent-plugins":
+            return (
+              '<polygon points="0,-4 32,12 0,26 -32,12" fill="' + left + '" stroke="' + st + '" stroke-width="1.5" />' +
+              '<polygon points="-20,-18 -8,-24 4,-18 -8,-12" fill="var(--emerald-soft)" stroke="var(--emerald)" stroke-width="1.5" />' +
+              '<polygon points="-20,-18 -8,-12 -8,2 -20,-4" fill="' + left + '" stroke="var(--emerald)" stroke-width="1.4" />' +
+              '<polygon points="-4,-24 8,-30 20,-24 8,-18" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5" />' +
+              '<polygon points="-4,-24 8,-18 8,-4 -4,-10" fill="' + left + '" stroke="var(--amber)" stroke-width="1.4" />' +
+              '<polygon points="4,-12 16,-18 28,-12 16,-6" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.5" />' +
+              '<polygon points="4,-12 16,-6 16,8 4,2" fill="' + left + '" stroke="var(--purple)" stroke-width="1.4" />'
+            );
+
+          /* 19. Isometric Perfetto / Grafana telemetry monitor with flame-timeline bars & curves */
+          case "perfetto-trace":
+            return (
+              '<rect x="-28" y="-22" width="56" height="34" rx="4" fill="' + top + '" stroke="' + st + '" stroke-width="1.7" />' +
+              '<rect x="-23" y="-17" width="46" height="24" rx="2" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1" />' +
+              '<rect x="-19" y="-13" width="22" height="4" rx="1" fill="var(--cobalt)" />' +
+              '<rect x="5" y="-13" width="14" height="4" rx="1" fill="var(--emerald)" />' +
+              '<rect x="-19" y="-6" width="12" height="4" rx="1" fill="var(--amber)" />' +
+              '<rect x="-5" y="-6" width="24" height="4" rx="1" fill="var(--purple)" />' +
+              '<polyline points="-19,4 -10,1 -2,4 8,-1 19,2" fill="none" stroke="var(--emerald)" stroke-width="1.6" />' +
+              '<line x1="-10" y1="18" x2="10" y2="18" stroke="' + st + '" stroke-width="2" />' +
+              '<line x1="0" y1="12" x2="0" y2="18" stroke="' + st + '" stroke-width="2" />'
+            );
+
+          /* 20. Isometric Horizon Portal / Headlamp dashboard monitor with sidebar & live cards */
+          case "headlamp-portal":
+            return (
+              '<rect x="-28" y="-22" width="56" height="34" rx="4" fill="' + top + '" stroke="' + st + '" stroke-width="1.7" />' +
+              '<rect x="-23" y="-17" width="12" height="24" rx="1.5" fill="' + left + '" stroke="' + st + '" stroke-width="1.1" />' +
+              '<rect x="-8" y="-17" width="14" height="10" rx="1.5" fill="var(--bg-stage)" stroke="var(--emerald)" stroke-width="1.2" />' +
+              '<rect x="9" y="-17" width="14" height="10" rx="1.5" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1.2" />' +
+              '<rect x="-8" y="-4" width="31" height="11" rx="1.5" fill="var(--bg-stage)" stroke="' + st + '" stroke-width="1.2" />' +
+              '<line x1="-12" y1="18" x2="12" y2="18" stroke="' + st + '" stroke-width="2" />' +
+              '<line x1="0" y1="12" x2="0" y2="18" stroke="' + st + '" stroke-width="2" />'
+            );
+
+          /* 21. Isometric Cloud Workstations dual-pane IDE display floating over cloud VM pedestal */
+          case "cloud-workstation":
+            return (
+              '<polygon points="0,4 30,17 0,28 -30,17" fill="' + left + '" stroke="' + st + '" stroke-width="1.4" />' +
+              '<rect x="-26" y="-24" width="52" height="30" rx="4" fill="' + top + '" stroke="' + st + '" stroke-width="1.7" />' +
+              '<line x1="-6" y1="-24" x2="-6" y2="6" stroke="' + st + '" stroke-width="1.3" />' +
+              '<line x1="-21" y1="-16" x2="-11" y2="-16" stroke="' + st + '" stroke-width="1.4" />' +
+              '<line x1="-21" y1="-10" x2="-13" y2="-10" stroke="var(--emerald)" stroke-width="1.4" />' +
+              '<line x1="-1" y1="-16" x2="19" y2="-16" stroke="var(--cobalt)" stroke-width="1.5" />' +
+              '<line x1="-1" y1="-10" x2="15" y2="-10" stroke="var(--amber)" stroke-width="1.5" />' +
+              '<line x1="-1" y1="-4" x2="21" y2="-4" stroke="var(--emerald)" stroke-width="1.5" />'
+            );
+
+          default:
+            return (
+              '<polygon points="0,-24 26,-11 0,2 -26,-11" fill="' + top + '" stroke="' + st + '" stroke-width="1.5" />' +
+              '<polygon points="-26,-11 0,2 0,18 -26,5" fill="' + left + '" stroke="' + st + '" stroke-width="1.5" />' +
+              '<polygon points="26,-11 0,2 0,18 26,5" fill="' + right + '" stroke="' + st + '" stroke-width="1.5" />'
+            );
         }
-        if (kind === "rack") {
-          return (
-            '<polygon points="0,-32 26,-19 0,-6 -26,-19" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="-26,-19 0,-6 0,24 -26,11" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="26,-19 0,-6 0,24 26,11" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<line x1="-20" y1="-8" x2="-6" y2="-1" stroke="var(--iso-stroke)" stroke-width="1.3" />' +
-            '<line x1="-20" y1="2" x2="-6" y2="9" stroke="var(--iso-stroke)" stroke-width="1.3" />' +
-            '<circle cx="14" cy="-3" r="2" fill="var(--emerald)" />' +
-            '<circle cx="14" cy="6" r="2" fill="var(--cobalt)" />'
-          );
-        }
-        if (kind === "db") {
-          return (
-            '<path d="M-24,-14 L-24,14 A24,11 0 0,0 24,14 L24,-14 Z" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<ellipse cx="0" cy="-14" rx="24" ry="11" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<path d="M-24,0 A24,11 0 0,0 24,0" fill="none" stroke="var(--iso-stroke)" stroke-width="1.2" opacity="0.7" />'
-          );
-        }
-        if (kind === "cloud") {
-          return (
-            '<polygon points="0,-28 32,-12 0,4 -32,-12" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="-32,-12 0,4 0,18 -32,2" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="32,-12 0,4 0,18 32,2" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<circle cx="0" cy="-12" r="5" fill="none" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<circle cx="0" cy="-12" r="2" fill="var(--cobalt)" />'
-          );
-        }
-        if (kind === "cockpit") {
-          return (
-            '<rect x="-30" y="-16" width="60" height="30" rx="4" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.6" />' +
-            '<rect x="-24" y="-10" width="28" height="18" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.2" />' +
-            '<rect x="8" y="-10" width="16" height="18" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.2" />' +
-            '<line x1="-18" y1="-2" x2="-2" y2="-2" stroke="var(--emerald)" stroke-width="1.6" />' +
-            '<line x1="-18" y1="3" x2="-6" y2="3" stroke="var(--cobalt)" stroke-width="1.4" />'
-          );
-        }
-        if (kind === "ecu") {
-          return (
-            '<polygon points="-24,-10 0,-22 24,-10 0,2" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="-24,-10 0,2 0,14 -24,2" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<polygon points="24,-10 0,2 0,14 24,2" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-            '<rect x="-8" y="-13" width="16" height="6" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.2" />'
-          );
-        }
-        if (kind === "ai") {
-          return (
-            '<polygon points="0,-26 22,-13 22,13 0,26 -22,13 -22,-13" fill="var(--iso-top)" stroke="var(--purple)" stroke-width="1.8" />' +
-            '<polygon points="0,-14 12,-7 12,7 0,14 -12,7 -12,-7" fill="var(--purple-soft)" stroke="var(--purple)" stroke-width="1.3" />' +
-            '<circle cx="0" cy="0" r="4" fill="var(--purple)" />'
-          );
-        }
-        return (
-          '<polygon points="0,-24 26,-11 0,2 -26,-11" fill="var(--iso-top)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-          '<polygon points="-26,-11 0,2 0,18 -26,5" fill="var(--iso-left)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-          '<polygon points="26,-11 0,2 0,18 26,5" fill="var(--iso-right)" stroke="var(--iso-stroke)" stroke-width="1.5" />' +
-          '<circle cx="14" cy="4" r="2.2" fill="var(--emerald)" />'
-        );
       }
 
       function buildIsometricSVG(mod) {
@@ -3475,11 +3681,11 @@
           var cls = "iso-node" + (activeStep ? (isActNode ? " highlighted" : " dimmed") : "");
           return (
             '<g class="' + cls + '" transform="translate(' + n.x + ',' + n.y + ')">' +
-              '<ellipse class="iso-halo" cx="0" cy="4" rx="46" ry="30" />' +
-              '<ellipse cx="0" cy="24" rx="28" ry="10" fill="var(--iso-shadow)" />' +
-              drawIsoIcon(n.kind) +
-              '<text class="iso-label" x="0" y="45" text-anchor="middle">' + escapeHtml(n.label) + '</text>' +
-              '<text class="iso-sub" x="0" y="58" text-anchor="middle">' + escapeHtml(n.sub) + '</text>' +
+              '<ellipse class="iso-halo" cx="0" cy="4" rx="48" ry="32" />' +
+              '<ellipse cx="0" cy="27" rx="30" ry="10" fill="var(--iso-shadow)" />' +
+              drawIsoIcon(n.kind, isActNode, activeColor) +
+              '<text class="iso-label" x="0" y="48" text-anchor="middle">' + escapeHtml(n.label) + '</text>' +
+              '<text class="iso-sub" x="0" y="61" text-anchor="middle">' + escapeHtml(n.sub) + '</text>' +
             '</g>'
           );
         }).join("");
