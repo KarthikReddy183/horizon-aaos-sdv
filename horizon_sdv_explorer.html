@@ -1403,7 +1403,7 @@ npx vercel --prod</div>
       };
 
       /* =========================================================================
-         ALL 14 HORIZON SDV MODULES (Accurate to GoogleCloudPlatform/horizon-sdv)
+         ALL 14 HORIZON SDV MODULES (Verified against GoogleCloudPlatform/horizon-sdv v5.0.3)
          Every code block is a plain Array of strings — zero template-literal risk
          ========================================================================= */
       var MODULES = [
@@ -1414,17 +1414,17 @@ npx vercel --prod</div>
           title: "What is Horizon SDV?",
           cat: "CORE",
           layers: [1],
-          repoPath: "GoogleCloudPlatform/horizon-sdv",
-          keyTools: "GCP, GKE, ABFS, Cuttlefish, RemotiveLabs",
+          repoPath: "GoogleCloudPlatform/horizon-sdv (versions.yaml: 5.0.3)",
+          keyTools: "GCP, GKE, Argo CD, Module Manager, ABFS, Cuttlefish, RemotiveTopology",
           purpose: "Open-source Agentic Innovation Platform for SDV",
-          overviewP1: "Co-launched by Google Cloud and Accenture under the Apache-2.0 license, Horizon SDV is an open-source Agentic Innovation Platform for Software-Defined Vehicles. It shifts automotive R&D from hardware-led, siloed benches to a unified, cloud-native, AI-native software workbench.",
-          overviewP2: "Built on the principle that CI/CD plumbing should not be an OEM differentiator — the vehicle experience should be — Horizon SDV supports both Android Automotive OS (AAOS/AOSP) and Rest of SDV (embedded ECUs via Eclipse OpenBSW & RemotiveLabs) through modular, opt-in building blocks.",
+          overviewP1: "Launched by Google and Accenture under the Apache-2.0 license, Horizon SDV is an open-source, cloud-hosted, AI-native toolchain for Software-Defined Vehicles. It shifts automotive R&D from hardware-led, siloed benches to a scalable cloud workbench for code, build, test, and release.",
+          overviewP2: "Built on the principle that CI/CD plumbing should not be an OEM differentiator — the vehicle product should be — Horizon supports two streams: Android development (AAOS IVI, AAOS SDV, AOSP) and Rest of SDV (virtualized E/E with RemotiveTopology and embedded ECUs with Eclipse OpenBSW).",
           nodes: [
             { id: "ecu", kind: "rack", x: 140, y: 205, label: "Legacy ECU Bench", sub: "Hardware-Led Silo" },
-            { id: "gcp", kind: "cloud", x: 380, y: 205, label: "Horizon SDV Cloud", sub: "GCP + GKE + IaC" },
+            { id: "gcp", kind: "cloud", x: 380, y: 205, label: "Horizon SDV Cloud", sub: "GCP + GKE + GitOps" },
             { id: "aaos", kind: "cockpit", x: 640, y: 120, label: "Android Stream", sub: "AAOS IVI / AOSP" },
             { id: "bsw", kind: "bus", x: 640, y: 290, label: "Rest of SDV", sub: "Remotive / OpenBSW" },
-            { id: "portal", kind: "laptop", x: 855, y: 205, label: "Dev Portal", sub: "Modular Opt-In" }
+            { id: "portal", kind: "laptop", x: 855, y: 205, label: "Dev Portal", sub: "Module Manager" }
           ],
           edges: [
             { from: "ecu", to: "gcp" },
@@ -1435,61 +1435,61 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "HARDWARE BOTTLENECK",
-              sub: "Traditional physical ECU benches slow R&D",
+              title: "HARDWARE & SCALE BOTTLENECK",
+              sub: "Physical ECU benches & 300GB+ AOSP checkouts slow R&D",
               from: "ecu", to: "gcp", type: "trigger", time: "0.00s", metric: "Months Wait",
               pill: "SHIFT LEFT", badge: "LEGACY SILO", comp: "OEM R&D",
-              info: "Migrate hardware-blocked workflows to cloud-native SDV",
-              desc: "Traditional automotive teams wait months for physical silicon and ECU test benches, while on-prem build farms struggle with 300GB AOSP checkouts. Horizon SDV lifts the entire inner and outer developer loop into Google Cloud.",
+              info: "Move hardware-blocked workflows to a cloud-native SDV workbench",
+              desc: "Automotive teams often wait months for physical silicon and ECU benches while local machines struggle with huge AOSP syncs and builds. Horizon SDV provides an open-source cloud workbench on Google Cloud so developers can code, build, and test early.",
               code: [
                 "# Horizon SDV Mission (Apache-2.0)",
                 "license: \"Apache-2.0\"",
-                "maintainers: [\"Google Cloud\", \"Accenture\"]",
-                "goal: \"Shift automotive R&D from hardware-led to cloud-native\""
+                "release: \"5.0.3\"  # versions.yaml -> components.horizoncore",
+                "goal: \"Shift from hardware-led to software-centric SDV R&D\""
               ],
               tool: "Horizon SDV Platform", layer: "L1 Foundation", impact: "Eliminates hardware wait queues"
             },
             {
               title: "CLOUD-NATIVE FOUNDATION",
-              sub: "GCP, GKE & declarative Infrastructure as Code",
-              from: "gcp", to: "aaos", type: "infra", time: "0.45s", metric: "Multi-Zone",
+              sub: "GCP, GKE, Terraform & Argo CD GitOps",
+              from: "gcp", to: "aaos", type: "infra", time: "0.45s", metric: "IaC + GitOps",
               pill: "GKE + IAC", badge: "CLOUD READY", comp: "Terraform / GKE",
-              info: "Provision elastic GKE cluster, VPC, DNS & GitOps control plane",
-              desc: "A single containerized Terraform deployment provisions a secure GCP VPC, regional GKE cluster, Config Connector (KCC), and Argo CD GitOps so OEMs get a repeatable production-grade SDV workbench in under an hour.",
+              info: "Provision GCP VPC, GKE cluster, Config Connector & Argo CD",
+              desc: "Running tools/scripts/deployment/deploy.sh (or container-deploy.sh) provisions a secure GCP VPC, Cloud DNS, Artifact Registry, Secret Manager, and GKE cluster (sdv-cluster), then hands workload lifecycle to Argo CD and Module Manager.",
               code: [
                 "# Bootstrap reproducible SDV foundation",
-                "./deploy.sh -a",
-                "# Provisions: VPC, Cloud DNS, GKE, Artifact Registry, Argo CD"
+                "cd tools/scripts/deployment",
+                "./deploy.sh -a   # or ./container-deploy.sh --apply"
               ],
-              tool: "Terraform + GKE", layer: "L1/L2 Infra", impact: "Zero manual infrastructure drift"
+              tool: "Terraform + GKE", layer: "L1/L2 Infra", impact: "Repeatable GCP environment"
             },
             {
               title: "DUAL SDV STREAMS",
-              sub: "Android AAOS/AOSP + Rest of SDV (RemotiveLabs)",
+              sub: "Android (AAOS/AOSP) + Rest of SDV (Remotive & OpenBSW)",
               from: "gcp", to: "bsw", type: "build", time: "1.10s", metric: "2 Streams",
               pill: "AAOS + BSW", badge: "DUAL STREAM", comp: "SDV Workloads",
-              info: "Unify AAOS infotainment & embedded ECU pipelines on one platform",
-              desc: "Horizon SDV natively powers two complementary streams: the Android Stream (AAOS IVI & AOSP accelerated by ABFS + Cuttlefish) and the Rest of SDV Stream (Eclipse OpenBSW & RemotiveLabs virtual E/E topology).",
+              info: "Power AAOS infotainment & non-Android vehicle systems together",
+              desc: "Horizon SDV supports two streams: the Android Stream (AAOS IVI, AAOS SDV, AOSP with ABFS 0.1.14 and GCE Cuttlefish) and Rest of SDV (RemotiveTopology virtual E/E simulations and Eclipse OpenBSW C++/Rust builds).",
               code: [
                 "sdv_streams:",
-                "  android: [\"AAOS IVI\", \"AOSP\", \"ABFS\", \"Cuttlefish\"]",
-                "  rest_of_sdv: [\"Eclipse OpenBSW\", \"RemotiveLabs\", \"vECU\"]"
+                "  android: [\"AAOS IVI / AOSP\", \"ABFS 0.1.14\", \"Cuttlefish GCE\"]",
+                "  rest_of_sdv: [\"RemotiveTopology\", \"Eclipse OpenBSW\"]"
               ],
-              tool: "AAOS + OpenBSW", layer: "L5/L6 Build & Test", impact: "Single platform for entire vehicle"
+              tool: "AAOS + OpenBSW + Remotive", layer: "L5/L6 Build & Test", impact: "One platform across vehicle domains"
             },
             {
-              title: "MODULAR ADOPTION",
-              sub: "Enable only needed modules via Developer Portal",
+              title: "MODULAR OPT-IN ADOPTION",
+              sub: "Enable/disable modules via Developer Portal & Module Manager",
               from: "aaos", to: "portal", type: "test", time: "1.80s", metric: "Opt-In",
-              pill: "PORTAL UI", badge: "MODULAR", comp: "Dev Portal",
-              info: "OEMs selectively enable ABFS, Cuttlefish, MTK or AI modules",
-              desc: "OEMs never have to rip-and-replace existing tools. Through Argo CD App-of-Apps and the Horizon Developer Portal, teams enable only the modules they need — whether that is ABFS alone, Cuttlefish testing, or full AI triage.",
+              pill: "PORTAL UI", badge: "MODULAR", comp: "Module Manager",
+              info: "Adopt components gradually without rip-and-replace",
+              desc: "Through Module Manager and the Horizon Developer Portal (Administration -> Modules), teams turn individual modules on or off (workloads-common, workloads-android, abfs-*, remotive-topology, cloud-workstations) without disrupting existing enterprise tools.",
               code: [
-                "modular_adoption:",
-                "  keep_existing: [\"GitHub Enterprise\", \"Jira\", \"Corporate IdP\"]",
-                "  enable_from_horizon: [\"ABFS\", \"Cuttlefish\", \"Agentic AI\"]"
+                "module_catalog:  # gitops/apps/module-manager/templates/module-catalog.yaml",
+                "  - workloads-common -> workloads-android -> abfs-client-ubuntu",
+                "  - abfs-data / abfs-service-module / remotive-topology / cloud-workstations"
               ],
-              tool: "Horizon Developer Portal", layer: "L3/L4 Portal", impact: "Zero vendor lock-in"
+              tool: "Module Manager + Portal", layer: "L3/L4 Portal", impact: "Gradual, zero-lock-in adoption"
             }
           ]
         },
@@ -1500,18 +1500,18 @@ npx vercel --prod</div>
           title: "End-to-End Lifecycle",
           cat: "CORE",
           layers: [2, 4, 5, 6, 7],
-          repoPath: "deploy.sh · gitops/ · workloads/",
-          keyTools: "Terraform, Argo CD, Gerrit, ABFS, Cuttlefish, Gemini",
+          repoPath: "tools/scripts/deployment/ · gitops/ · workloads/",
+          keyTools: "Terraform, Argo CD, Gerrit, ABFS 0.1.14, Cuttlefish GCE, MTK Connect, Antigravity",
           purpose: "Complete commit-to-virtual-vehicle & AI triage loop",
-          overviewP1: "Horizon SDV connects every stage of automotive software delivery into one automated cloud loop. Platform engineers bootstrap infrastructure once via Terraform and Argo CD, while vehicle engineers code in ephemeral Cloud Workstations and submit changes to Gerrit.",
-          overviewP2: "Every patchset triggers cloud-native CI pipelines backed by Google's ABFS for rapid AOSP builds, automatically boots virtual AAOS devices on Cuttlefish or physical benches via MTK Connect, and invokes Gemini/Antigravity AI agents to triage any failure.",
+          overviewP1: "Horizon SDV connects every stage of AAOS and SDV delivery into a unified cloud loop. Platform engineers deploy GCP infrastructure once via Terraform and Argo CD, while developers launch browser-accessible Cloud Workstations or use the Horizon CLI.",
+          overviewP2: "Code changes in Gerrit trigger cloud CI pipelines (Jenkins or Argo Workflows) backed by ABFS 0.1.14 for fast AOSP builds, boot virtual AAOS devices on ephemeral GCE Cuttlefish VMs streamed via MTK Connect, and run read-only Antigravity AI triage on failures.",
           nodes: [
             { id: "tf", kind: "rack", x: 115, y: 205, label: "Terraform + Argo", sub: "Bootstrap & GitOps" },
-            { id: "cws", kind: "laptop", x: 300, y: 120, label: "Cloud Workstation", sub: "Portal + IDE" },
-            { id: "gerrit", kind: "server", x: 300, y: 290, label: "Gerrit + Keycloak", sub: "CL Review & SSO" },
-            { id: "ci", kind: "cloud", x: 550, y: 205, label: "CI + ABFS", sub: "Jenkins / Argo WF" },
-            { id: "test", kind: "cockpit", x: 785, y: 120, label: "Cuttlefish / MTK", sub: "Virtual & HIL" },
-            { id: "ai", kind: "ai", x: 785, y: 290, label: "Gemini / Antigravity", sub: "Read-Only Triage" }
+            { id: "cws", kind: "laptop", x: 300, y: 120, label: "Portal & CWS", sub: "IDEs + horizon CLI" },
+            { id: "gerrit", kind: "server", x: 300, y: 290, label: "Gerrit + Keycloak", sub: "AOSP Review & SSO" },
+            { id: "ci", kind: "cloud", x: 550, y: 205, label: "CI + ABFS 0.1.14", sub: "Argo WF / Jenkins" },
+            { id: "test", kind: "cockpit", x: 785, y: 120, label: "Cuttlefish + MTK", sub: "GCE VMs + WebRTC" },
+            { id: "ai", kind: "ai", x: 785, y: 290, label: "Antigravity AI", sub: "Read-Only Triage" }
           ],
           edges: [
             { from: "tf", to: "cws" },
@@ -1523,68 +1523,68 @@ npx vercel --prod</div>
           steps: [
             {
               title: "PLATFORM BOOTSTRAP",
-              sub: "./deploy.sh + Terraform + Argo CD",
-              from: "tf", to: "cws", type: "infra", time: "0.00s", metric: "< 45 min",
+              sub: "deploy.sh + Terraform + Argo CD + Module Manager",
+              from: "tf", to: "cws", type: "infra", time: "0.00s", metric: "IaC + GitOps",
               pill: "TF + ARGO", badge: "DAY-0", comp: "Terraform / Argo CD",
-              info: "Provision GCP/GKE and reconcile gitops/apps/ automatically",
-              desc: "Platform admins run ./deploy.sh to apply Terraform modules for VPC, GKE, and Cloud DNS, then hand control to Argo CD which continuously reconciles Keycloak, Portal, Gerrit, Jenkins, ABFS, and Observability.",
+              info: "Provision GCP/GKE & reconcile root gitops/ + Module Manager",
+              desc: "Platform admins run tools/scripts/deployment/deploy.sh to provision VPC, Cloud DNS, Artifact Registry, and GKE (sdv-cluster), then deploy Argo CD which brings up Keycloak, Developer Portal, Horizon API, Module Manager, Gerrit, Jenkins, and MTK Connect.",
               code: [
-                "./deploy.sh -a",
-                "# Argo CD syncs gitops/apps/ -> Keycloak, Portal, ABFS, CI"
+                "./tools/scripts/deployment/deploy.sh -a",
+                "# Argo CD reconciles gitops/ -> Keycloak, Portal, Horizon API, MM, Gerrit, Jenkins"
               ],
               tool: "Terraform + Argo CD", layer: "L2/L3 Infra & GitOps", impact: "Repeatable Day-0 deployment"
             },
             {
-              title: "CLOUD CODING",
-              sub: "Developer Portal spawns Cloud Workstation",
-              from: "cws", to: "gerrit", type: "trigger", time: "0.60s", metric: "2 min",
-              pill: "LAUNCH IDE", badge: "KEYCLOAK SSO", comp: "Dev Portal / CWS",
-              info: "Engineer launches pre-baked AAOS Cloud Workstation from browser",
-              desc: "Authenticated via Keycloak SSO, an engineer opens the Horizon Developer Portal and starts a high-CPU Cloud Workstation pre-loaded with Android Studio for Platform (ASfP) and Code OSS — zero local AOSP cloning.",
+              title: "PORTAL, WORKSTATIONS & CLI",
+              sub: "Keycloak SSO -> Developer Portal, CWS & horizon CLI",
+              from: "cws", to: "gerrit", type: "trigger", time: "0.60s", metric: "Keycloak SSO",
+              pill: "PORTAL/CWS", badge: "OIDC SSO", comp: "Dev Portal / CWS",
+              info: "Code in VPC-isolated Cloud Workstations & submit workflows",
+              desc: "Authenticated via Keycloak (horizon realm), engineers open the Developer Portal (/developer-portal/), work in Cloud Workstations (Code OSS, Android Studio, or ASfP via Guacamole RDP), or automate runs with the horizon CLI.",
               code: [
-                "horizon workstation start --profile aaos-asfp",
-                "# Source code stays strictly inside the private GCP VPC"
+                "horizon auth login --device --write-config",
+                "horizon catalog get   # Lists exposed templates from enabled modules"
               ],
-              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Minutes to onboard new devs"
+              tool: "Portal + CWS + Horizon CLI", layer: "L4 Code & IDE", impact: "Fast, IP-safe onboarding"
             },
             {
-              title: "CODE REVIEW",
-              sub: "Gerrit CL push + Keycloak SSO",
-              from: "gerrit", to: "ci", type: "trigger", time: "1.20s", metric: "CL #4821",
-              pill: "CL #4821", badge: "WEBHOOK", comp: "Gerrit",
-              info: "Patchset uploaded to Gerrit triggers CI verification webhook",
-              desc: "The developer pushes a Change List (CL) to Gerrit. Keycloak group claims enforce review permissions while Gerrit fires an immediate webhook to Jenkins and Argo Workflows.",
+              title: "GERRIT CODE REVIEW",
+              sub: "k8g-gerrit multi-repo review & Ready-for-Build trigger",
+              from: "gerrit", to: "ci", type: "trigger", time: "1.20s", metric: "Review + CI",
+              pill: "GERRIT CL", badge: "BUILD VOTE", comp: "Gerrit",
+              info: "Push AAOS patchsets to Gerrit; Ready-for-Build +1 triggers Jenkins",
+              desc: "Developers upload AOSP/AAOS changes to Gerrit (deployed via Gerrit Operator + Zookeeper with Keycloak OpenID). Voting Ready-for-Build +1 on horizon/android-* branches triggers Jenkins patchset verification.",
               code: [
-                "git push origin HEAD:refs/for/main",
-                "# Gerrit stream-event -> triggers pre-submit AAOS verification"
+                "git push origin HEAD:refs/for/horizon/android-15.0.0_r36",
+                "# Vote Ready-for-Build +1 -> triggers Jenkins Gerrit patchset build"
               ],
               tool: "Gerrit + Keycloak", layer: "L4 Code & IDE", impact: "Android-scale multi-repo review"
             },
             {
-              title: "CLOUD BUILD & ABFS",
-              sub: "Jenkins / Argo Workflows + ABFS FUSE mount",
-              from: "ci", to: "test", type: "build", time: "1.95s", metric: "< 2 min",
-              pill: "ABFS FUSE", badge: "CAS CACHE", comp: "ABFS / CI",
-              info: "Ephemeral GKE pod mounts AOSP via ABFS & compiles AAOS image",
-              desc: "An autoscaled GKE runner pod mounts the full 300GB AOSP tree lazily in under 2 minutes via ABFS FUSE, compiles only the delta using shared CAS caching, and publishes the AAOS system image to GCS.",
+              title: "CLOUD BUILD & ABFS 0.1.14",
+              sub: "aaos-builder-abfs mounts source via casfs & builds",
+              from: "ci", to: "test", type: "build", time: "1.95s", metric: "5-15m Warm",
+              pill: "ABFS MOUNT", badge: "CASFS BUILD", comp: "ABFS / CI",
+              info: "Build pod mounts AOSP via ABFS & publishes images to GCS",
+              desc: "On abfs-build-node-pool-ubuntu (c2d-highcpu-112), aaos-builder-abfs runs abfs mount -b <revision> instead of repo sync, compiles with abfs cacheman, and uploads cvd-host_package.tar.gz and *img*.zip to gs://<project>-aaos/.",
               code: [
-                "abfs-client mount /src/aosp --revision android-15",
-                "m -j$(nproc) dist  # Streams only accessed chunks on demand"
+                "abfs --disable-tls=true --auth-type none mount -b android-15.0.0_r36 \"$WORKSPACE\"",
+                "# Publishes cvd-host_package.tar.gz + aosp_cf_*-img*.zip to GCS"
               ],
-              tool: "ABFS + Argo Workflows", layer: "L5 Build & ABFS", impact: "Up to 30x faster sync & build"
+              tool: "ABFS 0.1.14 + Argo/Jenkins", layer: "L5 Build & ABFS", impact: "Eliminates 45-90m repo sync"
             },
             {
-              title: "VIRTUAL TEST & AI TRIAGE",
-              sub: "Cuttlefish + MTK Connect + Gemini / Antigravity",
-              from: "test", to: "ai", type: "test", time: "2.70s", metric: "WebRTC + AI",
-              pill: "AI TRIAGE", badge: "READ-ONLY", comp: "Cuttlefish / Gemini",
-              info: "Run CTS on Cuttlefish; Gemini agent diagnoses any failure",
-              desc: "The built AAOS image boots on a nested-virtualization Cuttlefish instance (streamed via MTK Connect WebRTC). If any test or compile step fails, the Gemini/Antigravity agent inspects logs via MCP in read-only mode and proposes a fix.",
+              title: "GCE CUTTLEFISH, MTK & AI TRIAGE",
+              sub: "Ephemeral GCE VMs + MTK Connect + Antigravity SDK",
+              from: "test", to: "ai", type: "test", time: "2.70s", metric: "GCE + AGY",
+              pill: "CVD + AI", badge: "READ-ONLY", comp: "Cuttlefish / AGY",
+              info: "Boot Cuttlefish on GCE, stream in MTK Connect & triage with AGY",
+              desc: "cvd-launcher-on-gce and cts-execution-on-gce boot ephemeral GCE VMs from Packer ComputeInstanceTemplates, stream screens via MTK Connect WebRTC/ADB, and run Antigravity SDK (agy) in read-only mode to propose fixes on failures.",
               code: [
-                "triage_agent: \"Gemini + Antigravity (MCP Gateway)\"",
-                "mode: \"read-only (proposes patch, never mutates repo)\""
+                "AI_REVIEW_RUNTIME=agy   # Default in Rel 5.0+ (Vertex AI, gemini-3.8-flash)",
+                "# Outputs gemini-assist/agy_analysis_and_proposed_fix.md (read-only)"
               ],
-              tool: "Cuttlefish + Gemini AI", layer: "L6/L7 Test & AI", impact: "Compressed debug MTTR"
+              tool: "Cuttlefish GCE + MTK + AGY", layer: "L6/L7 Test & AI", impact: "Automated virtual test & root cause"
             }
           ]
         },
@@ -1595,16 +1595,16 @@ npx vercel --prod</div>
           title: "Why OEMs Choose Horizon",
           cat: "CORE",
           layers: [1],
-          repoPath: "docs/ · LICENSE (Apache-2.0)",
-          keyTools: "Elastic GKE, Cuttlefish, Apache-2.0, Gemini AI",
-          purpose: "Business case for automotive OEM CI/CD transformation",
-          overviewP1: "Automotive OEMs face an existential transition: vehicle differentiation is now defined by software velocity, OTA cadence, and cockpit intelligence — yet legacy on-prem CI farms and scarce physical ECU benches bottleneck thousands of engineers.",
-          overviewP2: "Horizon SDV solves this with four executive pillars: left-shift hardware independence, elastic cloud economics, 100% open-source zero lock-in, and built-in Agentic AI failure triage.",
+          repoPath: "README.md · docs/ · LICENSE (Apache-2.0)",
+          keyTools: "Elastic GKE, GCE Cuttlefish, RemotiveTopology, Apache-2.0, Antigravity SDK",
+          purpose: "Business & engineering case for automotive SDV CI/CD",
+          overviewP1: "Automotive OEMs face an existential shift: vehicle differentiation now comes from software velocity, OTA cadence, and cockpit intelligence — yet legacy on-prem build farms and scarce physical ECU test benches bottleneck thousands of developers.",
+          overviewP2: "Horizon SDV addresses this with four pillars: left-shift virtualization before hardware arrives, elastic cloud compute that scales to zero when idle, 100% open-source Apache-2.0 modularity, and read-only Agentic AI triage.",
           nodes: [
             { id: "shift", kind: "cockpit", x: 145, y: 205, label: "Left-Shift Virtual", sub: "Test Before Silicon" },
-            { id: "scale", kind: "cloud", x: 380, y: 205, label: "Elastic GKE", sub: "Scale 0 -> N" },
-            { id: "open", kind: "server", x: 615, y: 205, label: "Apache-2.0 Open", sub: "Zero Lock-In" },
-            { id: "ai", kind: "ai", x: 840, y: 205, label: "Agentic AI", sub: "Faster MTTR" }
+            { id: "scale", kind: "cloud", x: 380, y: 205, label: "Elastic Cloud", sub: "GKE 0..N & Ephemeral" },
+            { id: "open", kind: "server", x: 615, y: 205, label: "Apache-2.0 Open", sub: "Modular Opt-In" },
+            { id: "ai", kind: "ai", x: 840, y: 205, label: "Agentic AI", sub: "Antigravity + MCP" }
           ],
           edges: [
             { from: "shift", to: "scale" },
@@ -1613,60 +1613,60 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "LEFT-SHIFT HARDWARE INDEPENDENCE",
-              sub: "Test AAOS & E/E months before silicon exists",
-              from: "shift", to: "scale", type: "test", time: "0.00s", metric: "-70% HIL CapEx",
-              pill: "VIRTUAL FIRST", badge: "LEFT-SHIFT", comp: "Cuttlefish / Remotive",
-              info: "Validate AAOS & E/E topologies in cloud before physical ECUs arrive",
-              desc: "Instead of blocking 500 developers on 20 physical ECU test benches, teams run parallel Cuttlefish AAOS instances and RemotiveLabs virtual E/E buses in the cloud — catching 90%+ of regressions months before hardware tape-out.",
+              title: "LEFT-SHIFT VIRTUALIZATION",
+              sub: "Test AAOS & E/E topologies in cloud before physical silicon",
+              from: "shift", to: "scale", type: "test", time: "0.00s", metric: "Virtual First",
+              pill: "LEFT-SHIFT", badge: "PRE-SILICON", comp: "Cuttlefish / Remotive",
+              info: "Validate AAOS images & E/E systems on GCE before ECU hardware arrives",
+              desc: "Instead of queuing hundreds of developers behind scarce physical benches, CI runs parallel Cuttlefish AAOS VMs (cvd-launcher-on-gce / cts-execution-on-gce) and RemotiveTopology E/E simulations — saving physical HIL benches for final hardware sign-off.",
               code: [
-                "hardware_strategy:",
-                "  pr_gating: \"Parallel Cuttlefish VMs + RemotiveTopology\"",
-                "  physical_hil: \"Reserved for final silicon & thermal sign-off\""
+                "virtual_validation:",
+                "  android: \"Ephemeral GCE Cuttlefish VMs + Tradefed CTS\"",
+                "  rest_of_sdv: \"RemotiveTopology GCE VMs + OpenBSW POSIX/vcan0\""
               ],
-              tool: "Cuttlefish + RemotiveLabs", layer: "L6 Virtual Test", impact: "Decouples SW from HW timelines"
+              tool: "Cuttlefish + RemotiveTopology", layer: "L6 Virtual Test", impact: "Decouples SW delivery from HW availability"
             },
             {
-              title: "ELASTIC SCALE & COST CONTROL",
-              sub: "Ephemeral GKE pods & scale-to-zero workstations",
-              from: "scale", to: "open", type: "infra", time: "0.55s", metric: "0 Idle Nodes",
-              pill: "AUTOSCALE", badge: "FINOPS", comp: "GKE Autoscaler",
-              info: "Scale build runners 0 -> N on demand; auto-stop idle IDEs",
-              desc: "Static on-prem build farms sit idle overnight and queue for hours before release freezes. Horizon SDV spins up ephemeral GKE build pods on demand and automatically pauses idle Cloud Workstations to slash TCO.",
+              title: "ELASTIC SCALE & FINOPS",
+              sub: "Autoscale build pools 0..N & auto-delete test VMs",
+              from: "scale", to: "open", type: "infra", time: "0.55s", metric: "Scale 0->N",
+              pill: "AUTOSCALE", badge: "FINOPS", comp: "GKE + Ephemeral GCE",
+              info: "Pay only for active builds, test VMs & running workstations",
+              desc: "Static on-prem build farms sit idle overnight and bottleneck at release freezes. Horizon autoscales GKE build pools (such as abfs-build-node-pool-ubuntu 0..20), deletes ephemeral Cuttlefish/Remotive GCE VMs after tests finish, and hibernates idle Cloud Workstations.",
               code: [
-                "elastic_ci:",
-                "  build_runners: \"Ephemeral GKE pods (autoscale 0..N)\"",
-                "  workstations: \"Auto-hibernate after idle timeout\""
+                "elastic_compute:",
+                "  abfs_build_pool: \"c2d-highcpu-112 (autoscaling 0..20 nodes)\"",
+                "  test_vms: \"KCC ComputeInstance deleted after keepAliveTime\""
               ],
-              tool: "GKE + Cloud Workstations", layer: "L2 Infra & K8s", impact: "Pay only for active compute"
+              tool: "GKE + KCC Ephemeral VMs", layer: "L2 Infra & K8s", impact: "Eliminates idle farm waste"
             },
             {
-              title: "OPEN-SOURCE & ZERO LOCK-IN",
-              sub: "Differentiate on the vehicle, not the toolchain",
+              title: "OPEN-SOURCE & MODULAR",
+              sub: "Differentiate on the vehicle, not the CI/CD plumbing",
               from: "open", to: "ai", type: "trigger", time: "1.15s", metric: "Apache-2.0",
-              pill: "OPEN STACK", badge: "NO LOCK-IN", comp: "Apache-2.0",
-              info: "Standard open-source stack: Gerrit, Argo, Jenkins, RemotiveLabs",
-              desc: "Every component is open-source and industry-standard under Apache-2.0. OEMs retain 100% ownership of their infrastructure code and can swap or keep any existing enterprise tool without proprietary licensing traps.",
+              pill: "OPEN STACK", badge: "NO LOCK-IN", comp: "Module Manager",
+              info: "Adopt only needed modules under Apache-2.0 governance",
+              desc: "Built on Terraform, Kubernetes, Argo CD, Argo Workflows, Gerrit, Jenkins, Keycloak, and Eclipse OpenBSW, Horizon gives OEMs full architectural ownership and gradual module adoption via Module Manager.",
               code: [
-                "open_ecosystem:",
+                "open_stack:",
                 "  license: \"Apache-2.0\"",
-                "  standards: [\"Terraform\", \"Kubernetes\", \"Argo CD\", \"Gerrit\", \"Jenkins\"]"
+                "  adoption: \"Enable only needed modules via Developer Portal\""
               ],
-              tool: "Open-Source Ecosystem", layer: "L1 Foundation", impact: "Full OEM architectural sovereignty"
+              tool: "Open-Source Ecosystem", layer: "L1/L3 Foundation", impact: "Zero proprietary toolchain lock-in"
             },
             {
               title: "AGENTIC AI ACCELERATION",
-              sub: "Pre-built read-only triage agents compress R&D debug cycles",
-              from: "ai", to: "shift", type: "test", time: "1.80s", metric: "3x Faster Fix",
-              pill: "GEMINI AI", badge: "GOVERNED", comp: "Gemini / MCP",
-              info: "AI agents analyze build/CTS logs safely via MCP Gateway",
-              desc: "Built-in Gemini and Antigravity agents automatically correlate failed Soong builds, SELinux denials, and CTS stack traces against recent CL diffs — delivering actionable root-cause summaries under strict read-only guardrails.",
+              sub: "Read-only Antigravity triage & MCP-connected IDEs",
+              from: "ai", to: "shift", type: "test", time: "1.80s", metric: "Auto-Triage",
+              pill: "AGY + MCP", badge: "READ-ONLY", comp: "Antigravity / MCP",
+              info: "Diagnose AAOS, CTS, CVD & OpenBSW failures with guardrails",
+              desc: "The Antigravity SDK harness analyzes staged build and Tradefed/CVD logs with domain-specific skills in strict read-only mode, while MCP Gateway Registry connects Cloud Workstation IDEs safely to Gerrit.",
               code: [
-                "ai_governance:",
-                "  gateway: \"MCP Gateway Registry + Keycloak RBAC\"",
-                "  guardrails: \"Strict read-only; proposals only\""
+                "agentic_ai:",
+                "  ci_review: \"Antigravity SDK (read-only HorizonAnalysis + trace)\"",
+                "  ide_mcp: \"MCP Gateway Registry + Keycloak RBAC\""
               ],
-              tool: "Gemini + Antigravity", layer: "L7 Agentic AI", impact: "Reduces developer triage toil"
+              tool: "Antigravity SDK + MCP", layer: "L7 Agentic AI", impact: "Compresses developer debug MTTR"
             }
           ]
         },
@@ -1674,20 +1674,20 @@ npx vercel --prod</div>
         {
           id: "abfs",
           code: "ABFS",
-          title: "Another Build File System",
+          title: "Android Build Filesystem (0.1.14)",
           cat: "CORE",
           layers: [5],
-          repoPath: "experimental/kcc-google-abfs/ · workloads/",
-          keyTools: "ABFS Server, Cloud Spanner CAS, Uploader, abfs-client",
-          purpose: "Eliminate 300GB AOSP repo sync bottlenecks via lazy FUSE",
-          overviewP1: "Google's Another Build File System (ABFS) is the centerpiece build accelerator in Horizon SDV Release 5.0.0+. A full AOSP/AAOS checkout exceeds 300GB and traditionally takes 45–90 minutes per clean repo sync on massive local SSDs.",
-          overviewP2: "ABFS replaces eager git cloning with a 3-module GKE architecture backed by Cloud Spanner Content-Addressed Storage (CAS). Build pods and workstations mount the entire AOSP tree lazily via FUSE in under 2 minutes, streaming only the exact file chunks the compiler reads.",
+          repoPath: "gitops/modules/abfs-* · docs/workloads/android/abfs.md",
+          keyTools: "ABFS 0.1.14, casfs, Cloud Spanner, GCS, abfs-data, abfs-service-module, abfs-client-ubuntu",
+          purpose: "Eliminate AOSP repo sync bottlenecks & share Soong/Ninja caches",
+          overviewP1: "Google's Android Build Filesystem (ABFS 0.1.14, EAP) replaces slow per-build AOSP repo syncs with a central content-addressed source and cache plane. Metadata is stored in Cloud Spanner (abfs) and blobs in GCS (<projectID>-abfs).",
+          overviewP2: "In Horizon 5.0+, ABFS is deployed as three Argo CD modules managed through the Developer Portal: abfs-data (persistent data & license), abfs-service-module (abfs-server + 3 uploaders), and abfs-client-ubuntu (c2d-highcpu-112 build pool + casfs DaemonSet).",
           nodes: [
-            { id: "aosp", kind: "rack", x: 115, y: 205, label: "AOSP Manifest", sub: "300GB+ Source" },
-            { id: "uploader", kind: "server", x: 315, y: 115, label: "ABFS Uploader", sub: "Seeder / Indexer" },
-            { id: "spanner", kind: "db", x: 315, y: 295, label: "ABFS Server + CAS", sub: "Cloud Spanner" },
-            { id: "fuse", kind: "cloud", x: 585, y: 205, label: "abfs-client-ubuntu", sub: "Lazy FUSE Mount" },
-            { id: "builder", kind: "laptop", x: 840, y: 205, label: "AAOS Build Pod", sub: "Incremental Build" }
+            { id: "aosp", kind: "rack", x: 115, y: 205, label: "AOSP Manifest", sub: "android.googlesource" },
+            { id: "uploader", kind: "server", x: 315, y: 115, label: "abfs-service-module", sub: "Server + 3 Uploaders" },
+            { id: "spanner", kind: "db", x: 315, y: 295, label: "abfs-data (Spanner+GCS)", sub: "Metadata + Blobs" },
+            { id: "fuse", kind: "cloud", x: 585, y: 205, label: "abfs-client-ubuntu", sub: "casfs Kernel Driver" },
+            { id: "builder", kind: "laptop", x: 840, y: 205, label: "aaos-builder-abfs", sub: "c2d-highcpu-112" }
           ],
           edges: [
             { from: "aosp", to: "uploader" },
@@ -1697,73 +1697,76 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "THE 300GB AOSP BOTTLENECK",
-              sub: "Traditional repo sync takes 45–90 min & massive SSDs",
-              from: "aosp", to: "uploader", type: "trigger", time: "0.00s", metric: "300 GB",
-              pill: "300GB AOSP", badge: "BOTTLENECK", comp: "AOSP Repo",
-              info: "Traditional repo sync downloads gigabytes of unused files",
-              desc: "A standard AAOS build downloads hundreds of gigabytes across 1,000+ git repositories before compiling a single line of C++ or Java — wasting 45–90 minutes of wall-clock time and terabytes of ephemeral CI disk I/O.",
+              title: "THE AOSP REPO SYNC BOTTLENECK",
+              sub: "Traditional repo sync clones hundreds of GBs per clean build",
+              from: "aosp", to: "uploader", type: "trigger", time: "0.00s", metric: "1,000+ Repos",
+              pill: "REPO SYNC", badge: "BOTTLENECK", comp: "AOSP Source",
+              info: "Avoid downloading hundreds of GBs before compiling a single target",
+              desc: "A full AOSP/AAOS tree spans over 1,000 Git repositories. Downloading and indexing it repeatedly with repo sync wastes 45–90 minutes of wall-clock time and massive persistent disk I/O.",
               code: [
-                "# Legacy AOSP checkout (slow & disk-heavy):",
-                "repo sync -c -j8   # ~45-90 minutes, >300 GB local SSD",
-                "# 85%+ of synced files are never touched by a given target!"
+                "# Legacy checkout vs ABFS 0.1.14:",
+                "repo sync -c -j3   # Slow eager clone across 1,000+ Git repos",
+                "# With ABFS: mount full revision via casfs on demand"
               ],
-              tool: "Traditional repo sync", layer: "L5 Build & ABFS", impact: "Identifies #1 SDV CI bottleneck"
+              tool: "Traditional repo sync", layer: "L5 Build & ABFS", impact: "Identifies #1 AAOS CI bottleneck"
             },
             {
-              title: "3-MODULE GKE SETUP",
-              sub: "ABFS Server + Spanner CAS, Uploader, abfs-client-ubuntu",
+              title: "3-MODULE HORIZON ARCHITECTURE",
+              sub: "abfs-data -> abfs-service-module -> abfs-client-ubuntu",
               from: "uploader", to: "spanner", type: "infra", time: "0.50s", metric: "3 Modules",
-              pill: "3-MOD GKE", badge: "SPANNER CAS", comp: "ABFS GKE",
-              info: "Deploy ABFS Server, Uploader & Client modules on GKE",
-              desc: "Horizon SDV Rel 5.0.0+ runs ABFS cleanly on GKE in three modular parts: (1) ABFS Server backed by Cloud Spanner CAS, (2) ABFS Uploader/Seeder pods, and (3) abfs-client-module-ubuntu mounted inside CI runners and Cloud Workstations.",
+              pill: "3 MODULES", badge: "KCC + ARGO", comp: "ABFS Modules",
+              info: "Deploy persistent data, runtime plane & build pool cleanly",
+              desc: "Horizon splits ABFS into three modules enabled in order: abfs-data (license SA abfs-license, Spanner abfs, GCS <projectID>-abfs, uploader config), abfs-service-module (abfs-server:50051, 3 abfs-gerrit-uploader pods, server/uploader pools), and abfs-client-ubuntu (c2d-highcpu-112 pool, 0–20 nodes).",
               code: [
-                "abfs_gke_modules:",
-                "  1_server: \"ABFS Server + Cloud Spanner CAS\"",
-                "  2_uploader: \"ABFS Uploader / Seeder pods\"",
-                "  3_client: \"abfs-client-module-ubuntu (FUSE)\""
+                "enable_order:",
+                "  1: \"abfs-data (Spanner, GCS, abfs-license SA)\"",
+                "  2: \"abfs-license-import workflow -> Secret horizon/abfs-license\"",
+                "  3: \"abfs-service-module\" -> 4: \"abfs-client-ubuntu\""
               ],
-              tool: "ABFS on GKE (Rel 5.0+)", layer: "L5 Build & ABFS", impact: "Cloud-native managed CAS"
+              tool: "ABFS Modules (v0.1.14)", layer: "L5 Build & ABFS", impact: "Modular GitOps-managed ABFS"
             },
             {
-              title: "SEEDING AAOS REVISIONS",
-              sub: "License import + uploader indexes AOSP into Spanner CAS",
-              from: "uploader", to: "spanner", type: "build", time: "1.10s", metric: "SHA-256 CAS",
-              pill: "SEED CAS", badge: "INDEXED", comp: "ABFS Uploader",
-              info: "Uploader hashes AOSP manifests into deduplicated Spanner CAS",
-              desc: "After importing the ABFS license, the Uploader continuously ingests upstream AOSP and internal OEM manifests, hashing every file into deduplicated Content-Addressed Storage (CAS) blobs indexed in Cloud Spanner.",
+              title: "LICENSE & SEEDING SPANNER",
+              sub: "abfs-license-import + abfs-uploader-config-select",
+              from: "uploader", to: "spanner", type: "build", time: "1.10s", metric: "Spanner + GCS",
+              pill: "SEED SPANNER", badge: "EAP LICENSE", comp: "ABFS Uploaders",
+              info: "Stamp Google EAP license & seed Android 14/15/16 into Spanner",
+              desc: "After importing the Google-issued EAP license (bound to abfs-license SA UniqueID and project number), abfs-uploader-config-select picks an active row (Android14_r30, Android15_r36, Android16_r3, AndroidLatest, or AndroidCustom) for the 3 uploaders to seed.",
               code: [
-                "abfs-uploader seed --manifest android-15-automotive.xml",
-                "# Deduplicates identical blobs across all branches & devs"
+                "# Select manifest row in Portal (abfs-data -> abfs-uploader-config-select):",
+                "active_default: \"Android15_r36\"  # android-15.0.0_r36",
+                "# Uploaders write metadata to Spanner & blobs to gs://<project>-abfs"
               ],
-              tool: "ABFS Uploader", layer: "L5 Build & ABFS", impact: "Single deduplicated source pool"
+              tool: "ABFS Uploaders", layer: "L5 Build & ABFS", impact: "Single deduplicated AOSP store"
             },
             {
-              title: "LAZY FUSE MOUNT",
-              sub: "abfs-client mounts full AOSP tree in < 2 min",
-              from: "spanner", to: "fuse", type: "build", time: "1.75s", metric: "< 2 min",
-              pill: "FUSE MOUNT", badge: "ON-DEMAND", comp: "abfs-client",
-              info: "Mount virtual AOSP filesystem; stream only accessed chunks",
-              desc: "When a CI build pod or Cloud Workstation starts, abfs-client-module-ubuntu mounts the full AOSP directory tree via FUSE in under 2 minutes. Zero bytes are downloaded eagerly — chunks stream on demand when the compiler opens a file.",
+              title: "CASFS DRIVER & ABFS MOUNT",
+              sub: "DaemonSet installs casfs 0.1.14; pod runs abfs mount",
+              from: "spanner", to: "fuse", type: "build", time: "1.75s", metric: "casfs 0.1.14",
+              pill: "CASFS MOUNT", badge: "ON-DEMAND", comp: "abfs CLI / casfs",
+              info: "Mount AOSP revision lazily from abfs-server.abfs.svc.cluster.local:50051",
+              desc: "The abfs-client-ubuntu DaemonSet installs the casfs 0.1.14 kernel module on Ubuntu build nodes. Inside the pod, aaos_initialise.sh runs abfs cacheman run, abfs init, abfs config -w, abfs mount -b <revision>, and abfs setup . to stream only read files.",
               code: [
-                "abfs-client mount /workspace/aosp \\",
-                "  --server abfs-server.abfs.svc.cluster.local:50051",
-                "# Instant POSIX tree — streams only needed blocks"
+                "abfs cacheman run &",
+                "abfs init && abfs --remote-servers abfs-server.abfs.svc.cluster.local:50051 \\",
+                "  --disable-tls=true --auth-type none config -w",
+                "abfs --disable-tls=true --auth-type none mount -b android-15.0.0_r36 \"$WORKSPACE\""
               ],
-              tool: "abfs-client-module-ubuntu", layer: "L5 Build & ABFS", impact: "95%+ reduction in sync wait"
+              tool: "abfs CLI + casfs 0.1.14", layer: "L5 Build & ABFS", impact: "Instant AOSP tree without repo sync"
             },
             {
-              title: "FAST INCREMENTAL BUILDS",
-              sub: "Shared CAS deduplication across hundreds of developers",
-              from: "fuse", to: "builder", type: "build", time: "2.40s", metric: "10x-30x",
-              pill: "CACHE HIT", badge: "FAST BUILD", comp: "Soong / Ninja",
-              info: "Compile AAOS directly over FUSE with shared CAS hits",
-              desc: "Soong and Ninja compile directly against the ABFS FUSE mount. Because hundreds of engineers share the same deduplicated Cloud Spanner CAS backend, incremental and pre-submit AAOS builds finish in minutes instead of hours.",
+              title: "SHARED NINJAGO CACHE BUILDS",
+              sub: "aaos-builder-abfs compiles AAOS in 5-15 min when warm",
+              from: "fuse", to: "builder", type: "build", time: "2.40s", metric: "5-15m Warm",
+              pill: "CACHEMAN", badge: "FAST BUILD", comp: "aaos-builder-abfs",
+              info: "Compile AAOS targets with automatic build/soong sandbox fixes",
+              desc: "aaos-builder-abfs (Argo Workflow or Jenkins) automatically applies revision-specific build/soong nsjail sandbox fixes and compiles targets like aosp_cf_x86_64_auto-bp1a-userdebug. Warm ninjago cache builds finish in 5–15 minutes (first build ~40 min).",
               code: [
-                "lunch sdk_car_x86_64-trunk_staging-userdebug",
-                "m -j$(nproc)  # Shared CAS hits -> fast incremental AAOS image"
+                "lunchTarget: aosp_cf_x86_64_auto-bp1a-userdebug",
+                "androidRevision: android-15.0.0_r36  # parallelBuildJobs: 16",
+                "# Outputs -> gs://<project>-aaos/Android/Builds/AAOS_Builder_ABFS/"
               ],
-              tool: "ABFS + Soong/Ninja", layer: "L5 Build & ABFS", impact: "Massive developer velocity boost"
+              tool: "aaos-builder-abfs", layer: "L5 Build & ABFS", impact: "Dramatic AAOS build acceleration"
             }
           ]
         },
@@ -1775,16 +1778,16 @@ npx vercel --prod</div>
           title: "IaC Foundation & deploy.sh",
           cat: "INFRA",
           layers: [2],
-          repoPath: "terraform/ · versions.yaml · deploy.sh",
-          keyTools: "Terraform, GCS State, versions.yaml, platform-drain-gate",
+          repoPath: "terraform/ · versions.yaml · tools/scripts/deployment/",
+          keyTools: "Terraform v1.14.2+, GCS State, versions.yaml, deploy.sh, platform-drain-gate",
           purpose: "Reproducible Day-0 GCP provisioning & safe teardown",
-          overviewP1: "Horizon SDV treats every cloud resource as version-controlled code. The root ./deploy.sh script orchestrates Terraform modules inside terraform/ while pinning all container images, Helm charts, and provider versions in versions.yaml.",
-          overviewP2: "Remote state is stored securely in a Google Cloud Storage (GCS) bucket, and lifecycle safety is guaranteed by platform-drain-gate so upgrades or environment teardowns never leave orphaned load balancers or corrupt active builds.",
+          overviewP1: "Horizon SDV defines its entire Google Cloud foundation in modular Terraform under terraform/ (17 modules including sdv-network, sdv-gke-cluster, sdv-artifact-registry, sdv-certificate-manager, sdv-secrets, sdv-wi, sdv-gke-apps) with shared version pins in versions.yaml.",
+          overviewP2: "Deployment runs via tools/scripts/deployment/deploy.sh (or container-deploy.sh, which bundles pinned Terraform, Docker, and gcloud), while gitops/templates/platform-drain-gate.yaml guarantees safe module teardown on terraform destroy.",
           nodes: [
-            { id: "prereq", kind: "laptop", x: 140, y: 205, label: "GCP Prereqs", sub: "GCS State Bucket" },
-            { id: "ver", kind: "server", x: 375, y: 205, label: "versions.yaml", sub: "Single Source" },
-            { id: "deploy", kind: "cloud", x: 615, y: 205, label: "./deploy.sh", sub: "VPC / DNS / GKE" },
-            { id: "drain", kind: "rack", x: 845, y: 205, label: "Drain Gate", sub: "Safe Lifecycle" }
+            { id: "prereq", kind: "laptop", x: 140, y: 205, label: "tfvars + GCS", sub: "terraform.tfvars" },
+            { id: "ver", kind: "server", x: 375, y: 205, label: "versions.yaml", sub: "Tool & Core Pins" },
+            { id: "deploy", kind: "cloud", x: 615, y: 205, label: "deploy.sh", sub: "17 TF Modules" },
+            { id: "drain", kind: "rack", x: 845, y: 205, label: "Drain Gate", sub: "Safe Destroy" }
           ],
           edges: [
             { from: "prereq", to: "ver" },
@@ -1793,59 +1796,62 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "GCP PREREQUISITES & GCS STATE",
-              sub: "Enable APIs & initialize remote Terraform state bucket",
+              title: "TFVARS & GCS REMOTE STATE",
+              sub: "Copy terraform.tfvars.sample & configure GCS state bucket",
               from: "prereq", to: "ver", type: "infra", time: "0.00s", metric: "GCS State",
-              pill: "TF INIT", badge: "REMOTE STATE", comp: "Terraform",
-              info: "Configure GCP project, IAM roles & encrypted GCS backend",
-              desc: "Before provisioning, the bootstrap validates required GCP APIs (GKE, Compute, DNS, Spanner, Workstations) and initializes an encrypted GCS state bucket so multiple platform engineers can collaborate safely.",
+              pill: "TFVARS", badge: "REMOTE STATE", comp: "Terraform Env",
+              info: "Configure GCP project, domain, SCM auth & GCS tfstate backend",
+              desc: "Operators copy terraform/env/terraform.tfvars.sample to terraform/env/terraform.tfvars and set sdv_gcp_project_id, sdv_root_domain, sdv_env_name, sdv_gcp_backend_bucket, and SCM credentials before running deploy.sh.",
               code: [
-                "terraform {",
-                "  backend \"gcs\" { bucket = \"horizon-sdv-tf-state\" }",
-                "}"
+                "# Required in terraform/env/terraform.tfvars:",
+                "sdv_gcp_project_id     = \"my-horizon-project\"",
+                "sdv_gcp_backend_bucket = \"my-tf-state-bucket\"",
+                "sdv_root_domain        = \"example.com\""
               ],
-              tool: "Terraform Backend", layer: "L2 Infra & K8s", impact: "Team-safe state locking"
+              tool: "Terraform Env Config", layer: "L2 Infra & K8s", impact: "Validated team-safe state"
             },
             {
-              title: "VERSIONS.YAML PINNING",
-              sub: "Single source of truth for all platform versions",
-              from: "ver", to: "deploy", type: "infra", time: "0.55s", metric: "Pinned",
-              pill: "VERSIONS", badge: "REPRODUCIBLE", comp: "versions.yaml",
-              info: "Read pinned Helm charts, Terraform & image digests",
-              desc: "versions.yaml at the repo root pins every tool version (Argo CD, Keycloak, MTK Connect, ABFS, Jenkins) so dev, staging, and production SDV environments are 100% deterministic.",
+              title: "VERSIONS.YAML SINGLE SOURCE",
+              sub: "Pins Horizon core version (5.0.3) & shared tool tags",
+              from: "ver", to: "deploy", type: "infra", time: "0.55s", metric: "v5.0.3",
+              pill: "VERSIONS", badge: "DETERMINISTIC", comp: "versions.yaml",
+              info: "Feed pinned core & base tool versions into Terraform and builds",
+              desc: "Root versions.yaml is decoded by Terraform (terraform/modules/base/locals.tf) and container build scripts to pin components.horizoncore (\"5.0.3\") plus shared nginx, go, alpine, kubectl, nodejs, and pip versions.",
               code: [
                 "# versions.yaml",
-                "horizon_release: \"5.0.0+\"",
-                "mtk_connect: \"v1.13.0\"",
-                "argocd_chart: \"pinned\""
+                "components: { horizoncore: \"5.0.3\" }",
+                "tools: { nginx: \"1.31.2-alpine3.23\", go: \"1.27.4\",",
+                "         alpine: \"3.24\", kubectl: \"v1.37.3\" }"
               ],
-              tool: "versions.yaml", layer: "L2 Infra & K8s", impact: "Zero dependency drift"
+              tool: "versions.yaml", layer: "L2 Infra & K8s", impact: "Zero version drift across builds"
             },
             {
-              title: "DEPLOY.SH PROVISIONING",
-              sub: "Creates VPC, Cloud DNS, Artifact Registry & GKE",
-              from: "deploy", to: "drain", type: "infra", time: "1.20s", metric: "VPC + GKE",
+              title: "DEPLOY.SH & CONTAINER-DEPLOY.SH",
+              sub: "Provision VPC, DNS, Certs, Registry, Images & GKE",
+              from: "deploy", to: "drain", type: "infra", time: "1.20s", metric: "17 Modules",
               pill: "TF APPLY", badge: "PROVISIONED", comp: "deploy.sh",
-              info: "Apply modular Terraform stacks for core GCP foundation",
-              desc: "Running ./deploy.sh applies the modular Terraform graph: private VPC networking, Cloud NAT, Cloud DNS managed zones, Artifact Registry repositories, and the regional GKE cluster.",
+              info: "Run Terraform natively or inside the pinned deployer container",
+              desc: "deploy.sh checks tool versions and gcloud auth, then applies terraform/env/main.tf: VPC/NAT, Cloud DNS, Certificate Manager, GCS buckets ({project}-aaos, {project}-openbsw), Secret Manager, Workload Identity, container images, GKE cluster, and Argo CD.",
               code: [
-                "./deploy.sh -a",
-                "# Provisions VPC, Cloud NAT, Cloud DNS, Artifact Registry, GKE"
+                "cd tools/scripts/deployment",
+                "./container-deploy.sh --apply   # Pinned TF 1.14.2 + gcloud 549.0.1",
+                "# Supports: -p/--plan, -a/--apply, -d/--destroy"
               ],
-              tool: "./deploy.sh", layer: "L2 Infra & K8s", impact: "One-command cloud foundation"
+              tool: "deploy.sh / container-deploy.sh", layer: "L2 Infra & K8s", impact: "One-command cloud provisioning"
             },
             {
               title: "PLATFORM-DRAIN-GATE SAFETY",
-              sub: "Safe cluster upgrades & clean environment destroy",
+              sub: "Disable all enabled modules cleanly before terraform destroy",
               from: "drain", to: "prereq", type: "infra", time: "1.90s", metric: "Safe Drain",
               pill: "DRAIN GATE", badge: "PROTECTED", comp: "Drain Gate",
-              info: "Gracefully drain active workloads before upgrade or destroy",
-              desc: "platform-drain-gate protects long-running AAOS builds and ABFS uploaders during GKE node upgrades and ensures clean teardown of Kubernetes-managed load balancers before Terraform destroy.",
+              info: "Hold root Argo CD teardown until KCC & CWS cloud resources delete",
+              desc: "During deploy.sh -d (destroy), gitops/templates/platform-drain-gate.yaml holds a finalizer in the highest sync wave while Module Manager disables enabled modules in reverse dependency order (waiting for KCC ComputeInstanceTemplates & Cloud Workstations) before releasing.",
               code: [
-                "platform_drain_gate:",
-                "  action: \"Wait for active CI/ABFS pods before node drain\""
+                "./tools/scripts/deployment/deploy.sh --destroy",
+                "# platform-drain-gate ConfigMap pauses Argo root delete",
+                "# until Module Manager drains all enabled modules (up to 120m)"
               ],
-              tool: "platform-drain-gate", layer: "L2 Infra & K8s", impact: "Zero interrupted builds"
+              tool: "platform-drain-gate", layer: "L2 Infra & K8s", impact: "No orphaned GCP VMs or disks"
             }
           ]
         },
@@ -1856,16 +1862,16 @@ npx vercel --prod</div>
           title: "Kubernetes & Config Connector",
           cat: "INFRA",
           layers: [2],
-          repoPath: "terraform/modules/gke/ · experimental/kcc-google-abfs/",
-          keyTools: "GKE, Node Pools, Config Connector (KCC), Workload Identity",
-          purpose: "Elastic compute runtime & Kubernetes-native GCP CRDs",
-          overviewP1: "Google Kubernetes Engine (GKE) is the unified compute fabric for Horizon SDV. Specialized autoscaling node pools separate steady platform services from heavy AAOS compilation pods and nested-virtualization Cuttlefish runners.",
-          overviewP2: "With Kubernetes Config Connector (KCC), Workload Identity Federation, and GKE Connect Gateway, GCP resources like Cloud Spanner and GCS buckets are managed declaratively as Kubernetes CRDs with zero static service account keys.",
+          repoPath: "terraform/modules/sdv-gke-cluster/ · gitops/apps/configconnector-operator/",
+          keyTools: "GKE (sdv-cluster), 4 Node Pools, KCC Operator v1.156.0, Workload Identity, Connect Gateway",
+          purpose: "Elastic Kubernetes compute & GitOps-managed GCP CRDs",
+          overviewP1: "Horizon runs on a private Standard GKE cluster (sdv-cluster) with four dedicated base node pools separating platform services, Android builds, OpenBSW builds, and AI/utility jobs — plus dynamic KCC node pools when ABFS is enabled.",
+          overviewP2: "Config Connector (KCC) is deployed as a Git-pinned operator (v1.156.0) in cluster mode rather than the GKE add-on, letting Argo CD and pipelines manage Spanner, GCS, GCE InstanceTemplates, and Cloud Workstations declaratively alongside Workload Identity.",
           nodes: [
-            { id: "gke", kind: "cloud", x: 145, y: 205, label: "GKE Cluster", sub: "Compute + Nested Virt" },
-            { id: "kcc", kind: "server", x: 385, y: 120, label: "Config Connector", sub: "GCP CRDs" },
-            { id: "wi", kind: "db", x: 385, y: 290, label: "Workload Identity", sub: "Keyless IAM" },
-            { id: "gw", kind: "laptop", x: 750, y: 205, label: "Connect Gateway", sub: "Zero-Trust Access" }
+            { id: "gke", kind: "cloud", x: 145, y: 205, label: "sdv-cluster (GKE)", sub: "4 Base Node Pools" },
+            { id: "kcc", kind: "server", x: 385, y: 120, label: "KCC Operator", sub: "Git-Pinned v1.156.0" },
+            { id: "wi", kind: "db", x: 385, y: 290, label: "Workload Identity", sub: "sdv-wi Keyless IAM" },
+            { id: "gw", kind: "laptop", x: 750, y: 205, label: "Connect Gateway", sub: "Fleet IAM Access" }
           ],
           edges: [
             { from: "gke", to: "kcc" },
@@ -1875,79 +1881,81 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "SPECIALIZED NODE POOLS",
-              sub: "Compute, ABFS NVMe & nested-virt node pools",
-              from: "gke", to: "kcc", type: "infra", time: "0.00s", metric: "3 Pools",
-              pill: "NODE POOLS", badge: "NESTED VIRT", comp: "GKE",
-              info: "Isolate core services, ABFS storage & nested-virt Cuttlefish",
-              desc: "GKE runs dedicated node pools with taints and labels: core services (Portal, Argo, Keycloak), high-IOPS NVMe pools for ABFS, and nested-virtualization pools for Cuttlefish Android virtual devices.",
+              title: "4 SPECIALIZED BASE NODE POOLS",
+              sub: "Separate core services, Android, OpenBSW & utility jobs",
+              from: "gke", to: "kcc", type: "infra", time: "0.00s", metric: "4 Base Pools",
+              pill: "NODE POOLS", badge: "PRIVATE GKE", comp: "sdv-gke-cluster",
+              info: "Isolate platform apps from heavy AAOS/OpenBSW/AI workloads",
+              desc: "terraform/modules/sdv-gke-cluster provisions private GKE cluster sdv-cluster with four autoscaling pools: sdv-node-pool (core services), sdv-build-node-pool (Android), sdv-openbsw-build-node-pool (OpenBSW), and sdv-utility-node-pool (Gemini/Vertex utility).",
               code: [
-                "node_pools:",
-                "  - core-pool (steady platform services)",
-                "  - abfs-nvme-pool (high-IOPS CAS cache)",
-                "  - nested-virt-pool (Cuttlefish GCE/K8s)"
+                "base_node_pools:",
+                "  - sdv-node-pool            # Portal, Argo, Keycloak, Gerrit, Jenkins",
+                "  - sdv-build-node-pool      # Standard AAOS builds",
+                "  - sdv-openbsw-build-node-pool  # OpenBSW builds",
+                "  - sdv-utility-node-pool    # AI / utility workloads"
               ],
-              tool: "GKE Node Pools", layer: "L2 Infra & K8s", impact: "Optimal price-performance per workload"
+              tool: "sdv-gke-cluster", layer: "L2 Infra & K8s", impact: "Workload isolation & autoscaling"
             },
             {
-              title: "CONFIG CONNECTOR (KCC)",
-              sub: "Manage GCP resources as Kubernetes CRDs",
-              from: "kcc", to: "gw", type: "infra", time: "0.60s", metric: "GCP CRDs",
-              pill: "KCC CRD", badge: "DECLARATIVE", comp: "KCC",
-              info: "Provision Spanner & GCS buckets via GitOps YAML",
-              desc: "Kubernetes Config Connector lets Argo CD declare and reconcile native Google Cloud resources (such as ABFS Cloud Spanner instances and GCS buckets) right alongside Kubernetes Deployments.",
+              title: "GIT-PINNED CONFIG CONNECTOR",
+              sub: "Cluster-mode KCC operator v1.156.0 (GKE add-on disabled)",
+              from: "kcc", to: "gw", type: "infra", time: "0.60s", metric: "KCC 1.156.0",
+              pill: "KCC CRD", badge: "GIT-PINNED", comp: "configconnector-operator",
+              info: "Manage GCP Spanner, GCS, NodePools & GCE VMs as K8s CRDs",
+              desc: "GKE's built-in KCC add-on stays disabled (config_connector_config.enabled = false). Argo CD deploys configconnector-operator (1.156.0) in cluster mode via gke-config-connector-sa so modules can reconcile SpannerInstance, StorageBucket, ContainerNodePool, and ComputeInstance CRDs.",
               code: [
+                "# gitops/apps/configconnector-operator/ + config-connector-init.yaml",
                 "apiVersion: spanner.cnrm.cloud.google.com/v1beta1",
-                "kind: SpannerInstance",
-                "metadata: { name: \"abfs-cas-spanner\", namespace: \"abfs\" }"
+                "kind: SpannerInstance  # Also StorageBucket, ComputeInstance, ContainerNodePool"
               ],
               tool: "Config Connector (KCC)", layer: "L2 Infra & K8s", impact: "Unified GitOps for K8s + GCP"
             },
             {
               title: "WORKLOAD IDENTITY FEDERATION",
-              sub: "Keyless Kubernetes-to-GCP IAM authentication",
+              sub: "terraform/modules/sdv-wi keyless KSA-to-GSA bindings",
               from: "gke", to: "wi", type: "infra", time: "1.20s", metric: "Zero Keys",
-              pill: "KEYLESS IAM", badge: "ZERO TRUST", comp: "Workload ID",
-              info: "Bind K8s ServiceAccounts directly to GCP IAM roles",
-              desc: "Every pod authenticates to GCP APIs (Spanner, GCS, Artifact Registry) using short-lived Workload Identity tokens — completely eliminating leaked JSON service account keys.",
+              pill: "KEYLESS IAM", badge: "ZERO TRUST", comp: "sdv-wi",
+              info: "Bind Kubernetes ServiceAccounts to Google IAM without JSON keys",
+              desc: "terraform/modules/sdv-wi creates Google Service Accounts and grants roles/iam.workloadIdentityUser to matching Kubernetes ServiceAccounts across namespaces (using short-lived OIDC tokens for GCS, Secret Manager, Spanner, and Vertex AI).",
               code: [
-                "iam.gke.io/gcp-service-account: abfs-sa@project.iam.gserviceaccount.com",
-                "# Short-lived OIDC token exchange — zero static credentials"
+                "# Granted by terraform/modules/sdv-wi:",
+                "role: \"roles/iam.workloadIdentityUser\"",
+                "member: \"serviceAccount:<PROJECT>.svc.id.goog[<ns>/<ksa>]\""
               ],
-              tool: "Workload Identity", layer: "L2 Infra & K8s", impact: "Enterprise-grade IAM security"
+              tool: "Workload Identity (sdv-wi)", layer: "L2 Infra & K8s", impact: "Eliminates static SA key files"
             },
             {
-              title: "CONNECT GATEWAY ACCESS",
-              sub: "Secure fleet-level kubectl without public endpoints",
+              title: "GKE FLEET CONNECT GATEWAY",
+              sub: "Private cluster kubectl access via Google Cloud IAM",
               from: "wi", to: "gw", type: "trigger", time: "1.80s", metric: "Private K8s",
-              pill: "GATEWAY", badge: "PRIVATE", comp: "Connect GW",
-              info: "Authenticate operators to private GKE via Google IAM",
-              desc: "GKE Connect Gateway allows platform admins and CI pipelines to interact with private GKE clusters securely through Google Cloud IAM without exposing public control plane IPs.",
+              pill: "CONNECT GW", badge: "PRIVATE", comp: "Connect Gateway",
+              info: "Connect operators & scripts to private GKE without public endpoints",
+              desc: "sdv-cluster is a private cluster registered to GKE Fleet. Operators fetch credentials via Connect Gateway so kubectl traffic routes through Google Cloud IAM with full audit logs.",
               code: [
-                "gcloud container fleet memberships get-credentials horizon-gke",
-                "# Routes kubectl through Connect Gateway with IAM audit logs"
+                "gcloud container fleet memberships list",
+                "gcloud container fleet memberships get-credentials sdv-cluster"
               ],
-              tool: "Connect Gateway", layer: "L2 Infra & K8s", impact: "Eliminates bastion host sprawl"
+              tool: "GKE Connect Gateway", layer: "L2 Infra & K8s", impact: "Zero public master exposure"
             }
           ]
         },
 
         {
           id: "argocd",
-          code: "ARGO CD",
-          title: "GitOps Control Plane",
+          code: "ARGO CD & MODULES",
+          title: "GitOps & Module Manager",
           cat: "INFRA",
           layers: [3],
-          repoPath: "gitops/apps/",
-          keyTools: "Argo CD, App-of-Apps, Helm, Kustomize",
-          purpose: "Continuous declarative sync & self-healing for all services",
-          overviewP1: "Argo CD serves as the continuous GitOps control plane for Horizon SDV. Rather than running imperative scripts against GKE, every platform service is declared as a GitOps Application inside gitops/apps/.",
-          overviewP2: "Argo CD continuously reconciles Helm charts and Kubernetes manifests, automatically heals manual configuration drift, and powers modular enablement from the Horizon Developer Portal.",
+          repoPath: "gitops/ · gitops/apps/module-manager/ · gitops/modules/",
+          keyTools: "Argo CD, Module Manager, ModuleCatalog CRD, Horizon API, Developer Portal",
+          purpose: "App-of-Apps GitOps + dynamic opt-in module control plane",
+          overviewP1: "Argo CD reconciles the root horizon-sdv chart (gitops/), deploying core platform services in ordered sync-waves (0..8). On top of that foundation, Module Manager acts as the dynamic control plane for optional Horizon modules.",
+          overviewP2: "Using ModuleCatalog and ModuleManagerState CRDs, Module Manager resolves hard and soft dependencies, creates or deletes per-module Argo CD Applications (mod-<module>) from gitops/modules/*, supports Git ref pinning, and feeds Horizon API's live workflow catalog.",
           nodes: [
-            { id: "git", kind: "server", x: 140, y: 205, label: "gitops/apps/", sub: "Git Source of Truth" },
-            { id: "argo", kind: "cloud", x: 390, y: 205, label: "Argo CD", sub: "App-of-Apps" },
-            { id: "gke", kind: "rack", x: 640, y: 205, label: "GKE Workloads", sub: "Helm + Manifests" },
-            { id: "portal", kind: "laptop", x: 855, y: 205, label: "Dev Portal", sub: "Module Toggle" }
+            { id: "git", kind: "server", x: 140, y: 205, label: "gitops/ & modules/", sub: "Helm + ModuleCatalog" },
+            { id: "argo", kind: "cloud", x: 390, y: 205, label: "Argo CD + MM", sub: "Controller & CRDs" },
+            { id: "gke", kind: "rack", x: 640, y: 205, label: "mod-<module> Apps", sub: "Workloads & Templates" },
+            { id: "portal", kind: "laptop", x: 855, y: 205, label: "Portal & Horizon API", sub: "Toggle + /v1/catalog" }
           ],
           edges: [
             { from: "git", to: "argo" },
@@ -1956,57 +1964,60 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "WATCH GITOPS/APPS/",
-              sub: "Git repository is the single source of truth",
-              from: "git", to: "argo", type: "trigger", time: "0.00s", metric: "Git Poll",
-              pill: "GIT SYNC", badge: "APP-OF-APPS", comp: "Argo CD",
-              info: "Argo CD watches gitops/apps/ for desired cluster state",
-              desc: "A root Argo CD Application monitors gitops/apps/. Every change to a Helm value, image tag, or RBAC policy goes through Git review before touching the cluster.",
+              title: "ROOT GITOPS SYNC WAVES (0..8)",
+              sub: "Argo CD deploys core platform apps from gitops/",
+              from: "git", to: "argo", type: "trigger", time: "0.00s", metric: "Waves 0-8",
+              pill: "ROOT SYNC", badge: "SYNC WAVES", comp: "Argo CD",
+              info: "Deploy core platform stack in deterministic dependency order",
+              desc: "Terraform's sdv-gke-apps module installs Argo CD and the root horizon-sdv Application (gitops/), which deploys Namespaces, Gateway API routes, Keycloak, Gerrit, Jenkins, MTK Connect, MCP Gateway Registry, Horizon API, Developer Portal, Module Manager, Grafana, and Headlamp.",
               code: [
-                "apiVersion: argoproj.io/v1alpha1",
-                "kind: Application",
-                "spec: { source: { path: \"gitops/apps\" } }"
+                "# Root chart gitops/templates/ ordered by argocd.argoproj.io/sync-wave:",
+                "waves: \"0 Namespaces -> 1 Gateway/Stores -> 3 Keycloak -> 4 Gerrit/MTK -> 6 Jenkins\"",
+                "core_apps: [\"module-manager\", \"horizon-api\", \"horizon-dev-portal\"]"
               ],
-              tool: "Argo CD", layer: "L3 GitOps", impact: "Full Git audit trail"
+              tool: "Argo CD Root App", layer: "L3 GitOps", impact: "Deterministic platform startup"
             },
             {
-              title: "RECONCILE HELM & MANIFESTS",
-              sub: "Deploys Keycloak, Gerrit, Jenkins, ABFS, MTK & AI",
-              from: "argo", to: "gke", type: "infra", time: "0.60s", metric: "12+ Apps",
-              pill: "HELM SYNC", badge: "RECONCILED", comp: "Argo CD",
-              info: "Render & apply child Helm charts across GKE namespaces",
-              desc: "The App-of-Apps pattern fans out child Applications across isolated namespaces — installing and upgrading Keycloak, Portal, Gerrit, Jenkins, Argo Workflows, ABFS, MTK Connect, and Grafana automatically.",
+              title: "MODULECATALOG & STATE CRDS",
+              sub: "Declare available modules, hard/soft deps & active Git refs",
+              from: "argo", to: "gke", type: "infra", time: "0.60s", metric: "12+ Modules",
+              pill: "MM CRDS", badge: "CATALOG CR", comp: "Module Manager",
+              info: "Track available modules and cluster enablement state in Kubernetes",
+              desc: "ModuleCatalog (gitops/apps/module-manager/templates/module-catalog.yaml) lists every module's chart path, overview Service, and hard/soft dependencies. ModuleManagerState records status.enabledModules and per-module target revisions.",
               code: [
-                "child_apps: [\"keycloak\", \"portal\", \"gerrit\", \"jenkins\",",
-                "  \"argo-workflows\", \"abfs\", \"mtk-connect\", \"grafana\"]"
+                "catalog_modules: [\"workloads-common\", \"workloads-android\",",
+                "  \"remotive-topology\", \"abfs-data\", \"abfs-service-module\",",
+                "  \"abfs-client-ubuntu\", \"cloud-workstations\", \"storage-gcs\", \"sample*\"]"
               ],
-              tool: "Helm + Kustomize", layer: "L3 GitOps", impact: "Consistent multi-service rollouts"
+              tool: "ModuleCatalog / State CRDs", layer: "L3 GitOps", impact: "Single source of module truth"
             },
             {
-              title: "SELF-HEALING DRIFT DETECTION",
-              sub: "Auto-reverts unauthorized manual cluster edits",
-              from: "gke", to: "argo", type: "infra", time: "1.20s", metric: "Self-Heal",
-              pill: "DRIFT FIX", badge: "SELF-HEAL", comp: "Argo CD",
-              info: "Detect out-of-band kubectl edits and restore Git state",
-              desc: "With prune: true and selfHeal: true enabled, Argo CD detects any manual mutation in GKE within seconds and restores the exact Git-approved configuration.",
+              title: "DEPENDENCY-SAFE ENABLE / DISABLE",
+              sub: "Creates/deletes mod-<module> Argo CD Applications cleanly",
+              from: "gke", to: "argo", type: "infra", time: "1.20s", metric: "Deps Checked",
+              pill: "MOD-APP", badge: "AUTO DEPS", comp: "Module Manager",
+              info: "Enforce hard dependencies & propagate soft-feature flags",
+              desc: "Enabling workloads-android automatically enables workloads-common first. Disabling a module required by an enabled parent is refused with HTTP 409. Soft dependencies propagate via HelmValues or ConfigMap (horizon-sdv-soft-features-<module>).",
               code: [
-                "syncPolicy:",
-                "  automated: { prune: true, selfHeal: true }"
+                "# Example dependency chain:",
+                "abfs-client-ubuntu --hard--> [workloads-android, abfs-service-module]",
+                "workloads-android  --hard--> [workloads-common]"
               ],
-              tool: "Argo CD Controller", layer: "L3 GitOps", impact: "Eliminates snowflake clusters"
+              tool: "Module Manager Controller", layer: "L3 GitOps", impact: "Zero broken module dependencies"
             },
             {
-              title: "PORTAL MODULE ENABLEMENT",
-              sub: "Toggle optional SDV capabilities cleanly",
-              from: "argo", to: "portal", type: "trigger", time: "1.80s", metric: "Modular",
-              pill: "ENABLE MOD", badge: "OPT-IN", comp: "Dev Portal",
-              info: "Surface live Argo CD health & module status in Dev Portal",
-              desc: "The Horizon Developer Portal displays live sync health for every enabled module, allowing OEMs to start small and turn on ABFS, RemotiveLabs, or Agentic AI as teams scale.",
+              title: "PIN REFS & LIVE HORIZON API",
+              sub: "Pin modules to test branches; expose READY templates in /v1/catalog",
+              from: "argo", to: "portal", type: "trigger", time: "1.80s", metric: "Live Catalog",
+              pill: "REF PIN", badge: "EXPOSE API", comp: "Horizon API / Portal",
+              info: "Pin individual module Git refs & surface live WorkflowTemplates",
+              desc: "Operators can pin a single module to a branch/tag/commit in Administration -> Modules (leaving the rest on the platform branch). Horizon API (/v1/catalog) dynamically exposes WorkflowTemplates labeled horizon-sdv.io/expose: \"true\" only when their module is READY.",
               code: [
-                "module_status: \"Synced & Healthy\"",
-                "sso_access: \"Keycloak OIDC (horizon-admins)\""
+                "# Horizon API & Portal endpoints:",
+                "GET  /v1/catalog   # Exposed templates of READY enabled modules",
+                "PUT  /modules/{name}/target-revision  # Pin module Git ref"
               ],
-              tool: "Argo CD + Portal", layer: "L3 GitOps", impact: "Frictionless incremental adoption"
+              tool: "Horizon API + Dev Portal", layer: "L3/L4 GitOps & API", impact: "Safe per-module iteration"
             }
           ]
         },
@@ -2018,16 +2029,16 @@ npx vercel --prod</div>
           title: "Android-Scale Code Review",
           cat: "BUILD",
           layers: [4],
-          repoPath: "gitops/apps/gerrit/",
-          keyTools: "Gerrit Code Review, Keycloak OAuth2, Repo Manifests",
-          purpose: "Multi-repository AOSP/AAOS patchset review & CI gating",
-          overviewP1: "Android Automotive OS spans over 1,000 Git repositories managed via repo manifests. Horizon SDV deploys Gerrit Code Review natively on GKE to support authentic Android patchset-by-patchset review at enterprise scale.",
-          overviewP2: "Gerrit integrates directly with Keycloak OAuth2 SSO for group-based permissions and emits real-time events on every patchset upload to trigger pre-submit CI builds.",
+          repoPath: "gitops/apps/gerrit/ · gitops/templates/gerrit*.yaml · docs/workloads/android/builds/gerrit.md",
+          keyTools: "Gerrit Operator (k8g-gerrit), Zookeeper, Keycloak OpenID, gerrit-post, Ready-for-Build",
+          purpose: "Multi-repository AOSP/AAOS mirror, patchset review & CI gating",
+          overviewP1: "Android Automotive OS spans over 1,000 Git repositories managed with repo manifests. Horizon deploys Gerrit on GKE using the open-source k8g-gerrit Operator and Zookeeper RefDB to host internal AOSP mirrors and OEM vehicle code.",
+          overviewP2: "Authenticated via Keycloak OpenID (configured by keycloak-post-gerrit and gerrit-post), developers push patchsets to Gerrit and trigger Jenkins verification builds across Android 14, 15, and 16 targets using Ready-for-Build +1 votes.",
           nodes: [
-            { id: "dev", kind: "laptop", x: 140, y: 205, label: "Developer IDE", sub: "repo upload" },
-            { id: "kc", kind: "server", x: 380, y: 115, label: "Keycloak SSO", sub: "OAuth2 Groups" },
-            { id: "ger", kind: "rack", x: 380, y: 295, label: "Gerrit Server", sub: "Multi-Repo AOSP" },
-            { id: "ci", kind: "cloud", x: 760, y: 205, label: "CI Gate", sub: "Verified +1" }
+            { id: "dev", kind: "laptop", x: 140, y: 205, label: "Developer IDE", sub: "repo upload / git push" },
+            { id: "kc", kind: "server", x: 380, y: 115, label: "Keycloak + Zookeeper", sub: "OpenID SSO & RefDB" },
+            { id: "ger", kind: "rack", x: 380, y: 295, label: "Gerrit (k8g-gerrit)", sub: "AOSP Mirror & CLs" },
+            { id: "ci", kind: "cloud", x: 760, y: 205, label: "Jenkins Gerrit Job", sub: "Ready-for-Build +1" }
           ],
           edges: [
             { from: "dev", to: "ger" },
@@ -2036,56 +2047,59 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "MULTI-REPO MANIFEST HOSTING",
-              sub: "Native hosting for 1,000+ AOSP/AAOS repositories",
-              from: "dev", to: "ger", type: "infra", time: "0.00s", metric: "1000+ Repos",
-              pill: "MANIFEST", badge: "AOSP SCALE", comp: "Gerrit",
-              info: "Host mirrored AOSP & OEM vendor repos with topic grouping",
-              desc: "Gerrit hosts the OEM's internal AOSP mirror and proprietary vehicle HAL repositories, allowing engineers to link cross-repo changes together under a single submission topic.",
+              title: "GERRIT OPERATOR & ZOOKEEPER",
+              sub: "k8g-gerrit Operator + Zookeeper RefDB on GKE",
+              from: "kc", to: "ger", type: "infra", time: "0.00s", metric: "k8g-gerrit",
+              pill: "OPERATOR", badge: "AOSP MIRROR", comp: "Gerrit Operator",
+              info: "Deploy scalable Gerrit cluster with Zookeeper RefDB",
+              desc: "Horizon installs Gerrit via the k8g-gerrit Operator (gitops/templates/gerrit-operator.yaml) backed by Zookeeper for RefDB consistency — supporting internal AOSP mirrors under android/platform/manifest and horizon/android-* branches.",
               code: [
-                "repo init -u https://gerrit.horizon.internal/platform/manifest",
-                "# Supports atomic cross-repo topic submission"
+                "# Default Horizon AOSP manifest & branches:",
+                "manifest: \"https://<horizon-domain>/gerrit/android/platform/manifest\"",
+                "branches: [\"horizon/android-14.0.0_r30\", \"horizon/android-15.0.0_r36\", \"horizon/android-16.0.0_r3\"]"
               ],
-              tool: "Gerrit + Repo Tool", layer: "L4 Code & IDE", impact: "Built for Android-scale codebases"
+              tool: "k8g-gerrit + Zookeeper", layer: "L4 Code & IDE", impact: "Android-scale Git hosting in VPC"
             },
             {
-              title: "PATCHSET CL PUSH",
-              sub: "Upload Change List (CL) for line-by-line review",
-              from: "dev", to: "ger", type: "trigger", time: "0.55s", metric: "CL #4821",
-              pill: "CL PUSH", badge: "PATCHSET 1", comp: "Git / Gerrit",
-              info: "Push commit to refs/for/main creating reviewable CL",
-              desc: "Developers push changes to refs/for/main (or via repo upload). Gerrit creates an immutable patchset revision so reviewers can inspect diffs cleanly across iterations.",
+              title: "KEYCLOAK OPENID & GERRIT-POST",
+              sub: "Automated SSO & gerrit-admin initialization",
+              from: "kc", to: "ger", type: "infra", time: "0.55s", metric: "OpenID SSO",
+              pill: "OIDC AUTH", badge: "AUTO SETUP", comp: "Keycloak / Post Job",
+              info: "Bootstrap gerrit-admin & Keycloak OpenID login automatically",
+              desc: "Post-jobs keycloak-post-gerrit and gerrit-post configure Keycloak OpenID authentication, create the gerrit-admin service account, and initialize repository ACLs with zero manual setup.",
               code: [
-                "git push origin HEAD:refs/for/main",
-                "# Creates Change-Id: I9f3c2a... (Patchset 1)"
+                "post_jobs:",
+                "  - keycloak-post-gerrit  # Creates OpenID client & gerrit-admin",
+                "  - gerrit-post           # Initializes Gerrit projects & CI permissions"
               ],
-              tool: "Gerrit CL", layer: "L4 Code & IDE", impact: "Clean linear commit history"
+              tool: "Keycloak + gerrit-post", layer: "L4 Code & IDE", impact: "Unified SSO across Horizon tools"
             },
             {
-              title: "KEYCLOAK OAUTH2 SSO GROUPS",
-              sub: "Centralized RBAC for Code-Review & Submit votes",
-              from: "kc", to: "ger", type: "infra", time: "1.15s", metric: "OIDC SSO",
-              pill: "OIDC AUTH", badge: "RBAC", comp: "Keycloak",
-              info: "Map corporate IdP groups to Gerrit Maintainer/Reviewer roles",
-              desc: "Keycloak enforces Single Sign-On and maps corporate directory groups into Gerrit ACLs — controlling who can vote Code-Review +2 or submit to release branches.",
+              title: "PATCHSET UPLOAD FOR REVIEW",
+              sub: "Push Change Lists (CLs) to refs/for/horizon/android-*",
+              from: "dev", to: "ger", type: "trigger", time: "1.15s", metric: "Patchset CL",
+              pill: "CL PUSH", badge: "REVIEW", comp: "Git / Repo",
+              info: "Submit patchsets for line-by-line review & Change-Id tracking",
+              desc: "Developers push commits via repo upload or git push to refs/for/horizon/android-*. Gerrit tracks each revision as an immutable patchset so reviewers can inspect diffs cleanly across AOSP components.",
               code: [
-                "auth.type = OAUTH",
-                "keycloak_groups: [\"sdv-maintainers\", \"sdv-developers\"]"
+                "git push origin HEAD:refs/for/horizon/android-15.0.0_r36",
+                "# Creates reviewable CL with Change-Id for iterative patchsets"
               ],
-              tool: "Keycloak OAuth2", layer: "L4 Code & IDE", impact: "Unified enterprise governance"
+              tool: "Gerrit + Repo Tool", layer: "L4 Code & IDE", impact: "Clean Android-style review workflow"
             },
             {
-              title: "CI WEBHOOK TRIGGER",
-              sub: "Automatic pre-submit build & Verified +1 gating",
-              from: "ger", to: "ci", type: "build", time: "1.80s", metric: "Verified +1",
-              pill: "WEBHOOK", badge: "PRE-SUBMIT", comp: "Gerrit / CI",
-              info: "Emit patchset-created event to Jenkins & Argo Workflows",
-              desc: "The moment a patchset lands, Gerrit fires a webhook to Jenkins and Argo Workflows. Once ABFS compilation and Cuttlefish CTS pass, CI votes Verified +1 to unlock merge.",
+              title: "READY-FOR-BUILD +1 CI TRIGGER",
+              sub: "Triggers Jenkins Gerrit Patchset Build after 120s quiet period",
+              from: "ger", to: "ci", type: "build", time: "1.80s", metric: "4 Targets",
+              pill: "RFB +1", badge: "PRE-SUBMIT", comp: "Gerrit Trigger",
+              info: "Vote Ready-for-Build +1 to build sdk_car, Cuttlefish & Pixel targets",
+              desc: "In Jenkins (workloads/android/pipelines/builds/gerrit/groovy/job.groovy), voting Ready-for-Build +1 on an android/... project triggers a 120s-debounced patchset build for sdk_car_x86_64, sdk_car_arm64, aosp_cf_x86_64_auto, and aosp_tangorpro_car plus basic CTS.",
               code: [
-                "event: \"patchset-created\"",
-                "ci_vote: \"Verified +1 (Build + Cuttlefish CTS Passed)\""
+                "trigger: \"commentAdded (Ready-for-Build +1, 120s quiet period)\"",
+                "targets: [\"sdk_car_x86_64\", \"sdk_car_arm64\",",
+                "          \"aosp_cf_x86_64_auto\", \"aosp_tangorpro_car\"]"
               ],
-              tool: "Gerrit Webhooks", layer: "L4/L5 Code & CI", impact: "Prevents broken mainline builds"
+              tool: "Jenkins Gerrit Trigger", layer: "L4/L5 Code & CI", impact: "Verifies AAOS CLs before submit"
             }
           ]
         },
@@ -2093,19 +2107,19 @@ npx vercel --prod</div>
         {
           id: "workstations",
           code: "WORKSTATIONS",
-          title: "Cloud Workstations & Portal",
+          title: "Cloud Workstations, Portal & CLI",
           cat: "BUILD",
           layers: [4],
-          repoPath: "terraform/modules/workstations/ · tools/horizon/",
-          keyTools: "Horizon Developer Portal, Horizon CLI, Cloud Workstations, ASfP",
-          purpose: "Ephemeral, browser-accessible high-power cloud IDEs",
-          overviewP1: "Provisioning high-spec laptops for AOSP development is expensive, slow, and exposes proprietary vehicle IP. Horizon SDV replaces local dev machines with Google Cloud Workstations managed through the Horizon Developer Portal and CLI.",
-          overviewP2: "Pre-built container images ship with Android Studio for Platform (ASfP), Code OSS, and ABFS client mounts — with per-workstation locking, start/stop lifecycle controls, and remote browser or local IDE attach.",
+          repoPath: "gitops/modules/cloud-workstations-module/ · workloads/cloud-workstations/ · tools/horizon/",
+          keyTools: "Developer Portal, Horizon CLI (horizon), Cloud Workstations, Guacamole RDP, ASfP, Code OSS",
+          purpose: "VPC-isolated cloud IDEs + unified Portal & CLI workflow runner",
+          overviewP1: "Horizon SDV replaces local high-spec dev laptops with Google Cloud Workstations, keeping proprietary OEM source code inside the private GCP VPC. Desktop IDE images layer horizon-preflight -> horizon-gnome (Guacamole over RDP) -> horizon-asfp / horizon-android-studio, alongside horizon-code-oss.",
+          overviewP2: "Engineers sign into the Developer Portal (/developer-portal/) or download the Go-based horizon CLI to run workflows — including the experimental cloud-workstations module (horizon-sdv-ws-cluster) alongside Jenkins (sdv-cloud-ws-cluster).",
           nodes: [
-            { id: "portal", kind: "laptop", x: 140, y: 205, label: "Dev Portal & CLI", sub: "horizon CLI" },
-            { id: "img", kind: "server", x: 380, y: 115, label: "AAOS IDE Image", sub: "ASfP + Code OSS" },
-            { id: "cws", kind: "cloud", x: 540, y: 245, label: "Cloud Workstation", sub: "VPC Isolated" },
-            { id: "ide", kind: "cockpit", x: 830, y: 205, label: "Browser / Remote", sub: "Zero Local IP" }
+            { id: "portal", kind: "laptop", x: 140, y: 205, label: "Portal & horizon CLI", sub: "Keycloak OIDC" },
+            { id: "img", kind: "server", x: 380, y: 115, label: "Layered IDE Images", sub: "Preflight->GNOME->ASfP" },
+            { id: "cws", kind: "cloud", x: 540, y: 245, label: "Cloud Workstation", sub: "horizon-sdv-ws-cluster" },
+            { id: "ide", kind: "cockpit", x: 830, y: 205, label: "Browser / Remote", sub: "Guacamole RDP / SSH" }
           ],
           edges: [
             { from: "portal", to: "img" },
@@ -2115,58 +2129,59 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "DEVELOPER PORTAL & CLI",
-              sub: "Unified web dashboard & downloadable Horizon CLI",
-              from: "portal", to: "cws", type: "trigger", time: "0.00s", metric: "1-Click",
-              pill: "PORTAL UI", badge: "SELF-SERVICE", comp: "Dev Portal",
-              info: "Browse SDV services, download CLI & manage workstations",
-              desc: "Engineers sign into the Horizon Developer Portal via Keycloak SSO to access all platform endpoints, download the Go-based Horizon CLI, and provision personal Cloud Workstations on demand.",
+              title: "DEVELOPER PORTAL & HORIZON CLI",
+              sub: "Self-service web portal & downloadable Go CLI binary",
+              from: "portal", to: "cws", type: "trigger", time: "0.00s", metric: "OIDC + CLI",
+              pill: "HORIZON CLI", badge: "SELF-SERVICE", comp: "Portal & CLI",
+              info: "Authenticate via Keycloak & submit exposed module workflows",
+              desc: "In Developer Portal -> Tools -> Horizon CLI, developers download the cluster-matched horizon binary (Linux, macOS arm64, Windows) to list exposed workflows, submit runs, stream logs, and download GCS artifacts from any terminal or CI script.",
               code: [
-                "# Launch from Portal UI or Horizon CLI:",
-                "horizon workstation list",
-                "horizon workstation start my-aaos-dev"
+                "horizon auth login --device --write-config",
+                "horizon workflow submit --module cloud-workstations \\",
+                "  --template cws-user-start-workstation --params-json '{\"workstationName\":\"...\"}'"
               ],
-              tool: "Horizon Portal & CLI", layer: "L4 Code & IDE", impact: "Frictionless developer onboarding"
+              tool: "Horizon Portal & CLI", layer: "L4 Code & IDE", impact: "Unified browser & terminal control"
             },
             {
-              title: "PRE-BUILT AAOS IMAGES",
-              sub: "Containerized ASfP, Code OSS & ABFS tooling",
-              from: "portal", to: "img", type: "build", time: "0.55s", metric: "ASfP Ready",
-              pill: "CWS IMAGE", badge: "PRE-BAKED", comp: "Artifact Reg",
-              info: "Pull custom workstation image with ASfP, SDKs & ABFS",
-              desc: "Automated CI jobs build and publish standardized workstation container images containing Android Studio for Platform (ASfP), Code OSS, ADB, and abfs-client — eliminating days of manual SDK setup.",
+              title: "LAYERED CWS CONTAINER IMAGES",
+              sub: "horizon-preflight -> horizon-gnome -> ASfP / Android Studio",
+              from: "portal", to: "img", type: "build", time: "0.55s", metric: "5 IDE Images",
+              pill: "CWS IMAGES", badge: "LAYERED", comp: "cws-image-build",
+              info: "Build standardized Code OSS, Android Studio & ASfP images",
+              desc: "Desktop IDE images layer horizon-preflight (Alpine /export/ assets) -> horizon-gnome (headless GNOME + gnome-remote-desktop + Apache Guacamole + Gemini CLI/ADK + gemini-mcp-agent) -> horizon-asfp or horizon-android-studio. horizon-code-oss runs on the predefined Code OSS stack.",
               code: [
-                "image: \"us-docker.pkg.dev/horizon/cws/aaos-asfp:latest\"",
-                "preinstalled: [\"ASfP\", \"Code OSS\", \"abfs-client\", \"adb\"]"
+                "# Layered desktop image chain (workloads/cloud-workstations/):",
+                "horizon-preflight -> horizon-gnome -> horizon-asfp",
+                "                                  \\-> horizon-android-studio",
+                "# Plus lightweight browser IDE: horizon-code-oss"
               ],
-              tool: "cws-image-build", layer: "L4 Code & IDE", impact: "Identical dev environment for all"
+              tool: "cws-image-build / Jenkins", layer: "L4 Code & IDE", impact: "Consistent AAOS IDEs in minutes"
             },
             {
-              title: "PER-WORKSTATION LOCKING",
-              sub: "Safe start/stop lifecycle & auto-idle cost control",
-              from: "img", to: "cws", type: "infra", time: "1.15s", metric: "Auto-Stop",
-              pill: "START/LOCK", badge: "FINOPS", comp: "Cloud WS",
-              info: "Enforce per-user locking & hibernate idle compute",
-              desc: "Workstations enforce per-user locking so start/stop operations never collide, persist home directories on regional disks, and automatically shut down compute after inactivity.",
+              title: "WORKFLOW-DRIVEN CWS LIFECYCLE",
+              sub: "Experimental cloud-workstations module + Jenkins cluster",
+              from: "img", to: "cws", type: "infra", time: "1.15s", metric: "KCC + Per-WS Lock",
+              pill: "CWS MODULE", badge: "KCC + API", comp: "CWS Controller",
+              info: "Manage configs, users & start/stop state via KCC CRDs",
+              desc: "Enabling the cloud-workstations module creates horizon-sdv-ws-cluster (while Jenkins keeps sdv-cloud-ws-cluster). Portal/CLI workflows (cws-create-config, cws-admin-create-workstation, cws-user-start-workstation, cws-user-stop-workstation) reconcile WorkstationCluster, WorkstationConfig, and Workstation CRDs with per-resource locking.",
               code: [
-                "workstation_lifecycle:",
-                "  locking: \"Per-workstation mutex on start/stop\"",
-                "  idle_timeout: \"2h -> auto-stop compute, keep disk\""
+                "kubectl get workstationclusters,workstationconfigs,workstations -n cloud-workstations",
+                "# User workflows filter by signed-in username (submittedBy)"
               ],
-              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Cuts idle cloud spend"
+              tool: "cloud-workstations module", layer: "L4 Code & IDE", impact: "Declarative FinOps & access control"
             },
             {
-              title: "BROWSER / REMOTE IDE ATTACH",
-              sub: "Zero proprietary source code on local laptops",
+              title: "GUACAMOLE RDP & VPC SECURITY",
+              sub: "Access ASfP/Code OSS in browser with zero local IP",
               from: "cws", to: "ide", type: "trigger", time: "1.80s", metric: "VPC Only",
-              pill: "HTTPS / SSH", badge: "IP SECURE", comp: "Browser IDE",
-              info: "Attach via browser Code OSS or JetBrains Gateway / SSH",
-              desc: "Developers code directly in the browser or attach their local IDE over an encrypted tunnel. All OEM vehicle source code remains strictly inside the private Google Cloud VPC.",
+              pill: "GUACAMOLE", badge: "IP SECURE", comp: "Browser / SSH",
+              info: "Stream desktop IDE via Apache Guacamole RDP or SSH tunnel",
+              desc: "Developers open Code OSS or full GNOME/ASfP desktops directly in their browser via Apache Guacamole over internal RDP (replacing legacy VNC), or attach via SSH tunnel. Proprietary vehicle source never leaves the GCP VPC.",
               code: [
-                "access_modes: [\"Browser Code OSS\", \"SSH Tunnel\", \"ASfP Remote\"]",
-                "ip_protection: \"Zero source code stored on endpoint laptop\""
+                "access_modes: [\"Browser Code OSS\", \"Apache Guacamole (RDP)\", \"SSH Tunnel\"]",
+                "mcp_preinstalled: [\"gemini-mcp-agent\", \"antigravity-mcp-agent\"]"
               ],
-              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Safe global Tier-1 collaboration"
+              tool: "Cloud Workstations", layer: "L4 Code & IDE", impact: "Zero source code on endpoint laptops"
             }
           ]
         },
@@ -2174,20 +2189,20 @@ npx vercel --prod</div>
         {
           id: "ci-pipelines",
           code: "CI PIPELINES",
-          title: "Jenkins & Argo Workflows",
+          title: "Argo Workflows & Jenkins",
           cat: "BUILD",
           layers: [5],
-          repoPath: "workloads/ · gitops/apps/jenkins/ · argo-workflows/",
-          keyTools: "Argo Workflows, Argo Events, Jenkins, Artifact Registry, GCS",
-          purpose: "Dual cloud-native CI engines on ephemeral GKE runners",
-          overviewP1: "Horizon SDV supports both Kubernetes-native Argo Workflows (WorkflowTemplate + Event Sensors) and declarative Jenkins-as-Code (sdv-cloud-ws-cluster) so automotive teams can adopt modern DAG pipelines while reusing existing Jenkinsfiles.",
-          overviewP2: "Both engines run builds on ephemeral, autoscaled GKE pods backed by ABFS, publishing signed AAOS images, OpenBSW binaries, and container artifacts to Artifact Registry and GCS.",
+          repoPath: "gitops/modules/workloads-* · gitops/templates/jenkins.yaml · workloads/",
+          keyTools: "Argo Workflows, Argo Events, Jenkins (JCasC), Dynamic PVC, Artifact Registry, GCS",
+          purpose: "Dual cloud-native CI engines on GKE & ephemeral GCE",
+          overviewP1: "Horizon SDV supports both Kubernetes-native Argo Workflows (WorkflowTemplates + Argo Events Sensors deployed by workloads-common and workloads-android) and Jenkins-as-Code (JCasC with Seed jobs for android, openbsw, cloud-workstations, sample, and utilities).",
+          overviewP2: "Standard Android builds leverage Dynamic PVC Provisioner/Releaser (reclaimable pd-balanced storage) for incremental builds, while ABFS builds run on abfs-build-node-pool-ubuntu and publish artifacts to GCS and Artifact Registry.",
           nodes: [
-            { id: "evt", kind: "server", x: 135, y: 205, label: "Event Sensor", sub: "Gerrit / GitHub" },
-            { id: "argo", kind: "cloud", x: 380, y: 120, label: "Argo Workflows", sub: "WorkflowTemplate" },
-            { id: "jenk", kind: "rack", x: 380, y: 290, label: "Jenkins Cluster", sub: "sdv-cloud-ws" },
-            { id: "pod", kind: "server", x: 635, y: 205, label: "GKE Build Pod", sub: "Ephemeral + ABFS" },
-            { id: "art", kind: "db", x: 855, y: 205, label: "GCS & Registry", sub: "Signed Artifacts" }
+            { id: "evt", kind: "server", x: 135, y: 205, label: "Portal / Gerrit / CLI", sub: "Webhooks & Triggers" },
+            { id: "argo", kind: "cloud", x: 380, y: 120, label: "Argo Workflows", sub: "Events + Templates" },
+            { id: "jenk", kind: "rack", x: 380, y: 290, label: "Jenkins (JCasC)", sub: "Seed Workloads" },
+            { id: "pod", kind: "server", x: 635, y: 205, label: "GKE Build Pods", sub: "DynPVC / ABFS Pool" },
+            { id: "art", kind: "db", x: 855, y: 205, label: "GCS & Registry", sub: "AAOS / OpenBSW" }
           ],
           edges: [
             { from: "evt", to: "argo" },
@@ -2198,58 +2213,61 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "EVENT-DRIVEN ARGO WORKFLOWS",
-              sub: "WorkflowTemplate + Sensor DAG pipelines",
-              from: "evt", to: "argo", type: "trigger", time: "0.00s", metric: "K8s DAG",
-              pill: "ARGO SENSOR", badge: "EVENT-DRIVEN", comp: "Argo Events",
-              info: "Sensor triggers aaos-builder-abfs WorkflowTemplate",
-              desc: "Argo Events sensors receive Gerrit or GitHub webhooks and launch Kubernetes-native Argo Workflows where every build and test step executes as an isolated container in a parallel DAG.",
+              title: "ARGO EVENTS & WORKFLOWTEMPLATES",
+              sub: "Event-driven Kubernetes DAGs via Horizon API & Sensors",
+              from: "evt", to: "argo", type: "trigger", time: "0.00s", metric: "Argo DAG",
+              pill: "ARGO SENSOR", badge: "EVENT-DRIVEN", comp: "Argo Events / WF",
+              info: "Horizon API POSTs to Argo Events Sensors to start Workflow runs",
+              desc: "Submitting a workflow in Developer Portal or horizon CLI sends a webhook from Horizon API to Argo Events, where a Sensor instantiates templates like common-docker-image-build, aaos-builder, aaos-builder-abfs, cvd-launcher-on-gce, or cts-execution-on-gce.",
               code: [
-                "apiVersion: argoproj.io/v1alpha1",
-                "kind: Workflow",
-                "spec: { workflowTemplateRef: { name: \"aaos-builder-abfs\" } }"
+                "# Exposed WorkflowTemplates (horizon-sdv.io/expose: \"true\"):",
+                "templates: [\"aaos-builder\", \"aaos-builder-abfs\",",
+                "            \"cvd-launcher-on-gce\", \"cts-execution-on-gce\"]"
               ],
-              tool: "Argo Workflows", layer: "L5 Build & ABFS", impact: "Lightweight YAML-native CI"
+              tool: "Argo Workflows + Events", layer: "L5 Build & ABFS", impact: "Stateless API + K8s-native CI"
             },
             {
-              title: "JENKINS SDV-CLOUD-WS INTEGRATION",
-              sub: "Declarative JCasC & modular SEED_WORKLOAD jobs",
-              from: "evt", to: "jenk", type: "build", time: "0.55s", metric: "JCasC",
-              pill: "SEED JOBS", badge: "JENKINS", comp: "Jenkins",
-              info: "Auto-seed android, openbsw & workstation pipelines",
-              desc: "For teams with existing Groovy Jenkinsfiles, Horizon deploys Jenkins-as-Code integrated with sdv-cloud-ws-cluster, automatically seeding android, openbsw, and cloud-workstations jobs.",
+              title: "JENKINS JCAS & SEED_WORKLOAD",
+              sub: "Declarative Jenkins on GKE with modular workload seeding",
+              from: "evt", to: "jenk", type: "build", time: "0.55s", metric: "JCasC Seed",
+              pill: "SEED JOB", badge: "JENKINS", comp: "Jenkins",
+              info: "Seed Android, OpenBSW, Cloud Workstations, Sample & Utility folders",
+              desc: "Jenkins runs on GKE configured via jenkins-init.yaml and jenkins.yaml with Keycloak OpenID. The Seed job (workloads/seed/Jenkinsfile) takes SEED_WORKLOAD (all, android, openbsw, sample, utilities, cloud-workstations) to generate Groovy Job DSL pipelines.",
               code: [
-                "SEED_WORKLOAD: \"android,openbsw,cloud-workstations\"",
-                "cluster: \"sdv-cloud-ws-cluster (Keycloak OIDC)\""
+                "# workloads/seed/Jenkinsfile:",
+                "SEED_WORKLOAD: \"all | android | openbsw | cloud-workstations | sample | utilities\"",
+                "auth: \"Keycloak OpenID (keycloak-post-jenkins)\""
               ],
-              tool: "Jenkins on GKE", layer: "L5 Build & ABFS", impact: "Seamless enterprise CI reuse"
+              tool: "Jenkins (JCasC)", layer: "L5 Build & ABFS", impact: "Enterprise Groovy pipeline parity"
             },
             {
-              title: "EPHEMERAL GKE BUILD RUNNERS",
-              sub: "Clean-room pods spin up with ABFS & tear down",
-              from: "argo", to: "pod", type: "build", time: "1.20s", metric: "32 vCPU",
-              pill: "BUILD POD", badge: "CLEAN ROOM", comp: "GKE Runner",
-              info: "Spawn 32-vCPU ephemeral pod with ABFS FUSE attached",
-              desc: "Every build runs inside a fresh, immutable Kubernetes pod mounted with ABFS FUSE — guaranteeing zero cross-build contamination and instant scale-to-zero once compilation completes.",
+              title: "DYNAMIC PVCS & ABFS BUILD POOLS",
+              sub: "Reclaimable pd-balanced caches or ABFS c2d-highcpu-112 pods",
+              from: "argo", to: "pod", type: "build", time: "1.20s", metric: "Warm Cache",
+              pill: "BUILD POD", badge: "CACHE REUSE", comp: "DynPVC / ABFS",
+              info: "Reuse persistent disk caches or mount AOSP lazily via ABFS",
+              desc: "Non-ABFS AAOS builds use Dynamic PVC Provisioner and Releaser (dynpvc-provisioner / dynpvc-releaser) with reclaimable StorageClasses (reclaimable-storage-class-android-<ver>) on sdv-build-node-pool so incremental out/ and repo caches survive pod termination.",
               code: [
-                "resources:",
-                "  requests: { cpu: \"32\", memory: \"128Gi\" }",
-                "  lifecycle: \"ephemeral (deleted on exit)\""
+                "# Standard AAOS incremental cache vs ABFS:",
+                "standard_aaos: \"sdv-build-node-pool + dynpvc (reclaimable pd-balanced)\"",
+                "abfs_aaos:     \"abfs-build-node-pool-ubuntu (c2d-highcpu-112, 0..20)\""
               ],
-              tool: "GKE Ephemeral Agents", layer: "L5 Build & ABFS", impact: "Zero stale build state"
+              tool: "Dynamic PVC / GKE Pools", layer: "L5 Build & ABFS", impact: "Fast incremental rebuilds"
             },
             {
-              title: "ARTIFACT REGISTRY & GCS",
-              sub: "Publish AAOS images, OpenBSW & SBOMs",
-              from: "pod", to: "art", type: "infra", time: "1.85s", metric: "Published",
+              title: "GCS BUCKETS & ARTIFACT REGISTRY",
+              sub: "Publish AAOS/Cuttlefish images, OpenBSW & container digests",
+              from: "pod", to: "art", type: "infra", time: "1.85s", metric: "GCS + AR",
               pill: "GCS PUSH", badge: "ARTIFACTS", comp: "GCS / Registry",
-              info: "Archive signed AAOS images & trigger downstream tests",
-              desc: "Compiled AAOS system images, OpenBSW binaries, and container images are pushed to Google Cloud Storage and Artifact Registry, immediately triggering Cuttlefish and MTK Connect validation.",
+              info: "Archive build outputs & stream live/archived logs to Portal",
+              desc: "Container builds push images to Artifact Registry, while AAOS and OpenBSW builds upload cvd-host_package.tar.gz, *img*.zip, android-cts.zip, and posix.tgz to {project}-aaos and {project}-openbsw GCS buckets. Argo archives step main.log files to {project}-argo-workflows.",
               code: [
-                "gsutil cp out/dist/aaos-img.zip gs://horizon-artifacts/builds/",
-                "# Triggers downstream Cuttlefish CTS & MTK Connect HIL"
+                "# Output locations:",
+                "aaos:    gs://<project>-aaos/Android/Builds/<builder>/<run>/",
+                "openbsw: gs://<project>-openbsw/OpenBSW/Builds/BSW_Builder/<build>/",
+                "logs:    gs://<project>-argo-workflows/  (archived main.log)"
               ],
-              tool: "Artifact Registry & GCS", layer: "L5 Build & ABFS", impact: "Traceable release artifacts"
+              tool: "GCS & Artifact Registry", layer: "L5 Build & ABFS", impact: "Traceable signed URL artifacts"
             }
           ]
         },
@@ -2258,19 +2276,19 @@ npx vercel --prod</div>
         {
           id: "cuttlefish",
           code: "CUTTLEFISH",
-          title: "Virtual Android Devices",
+          title: "Virtual Android Devices (GCE)",
           cat: "TEST & AI",
           layers: [6],
-          repoPath: "workloads/android/cuttlefish/",
-          keyTools: "Cuttlefish CVD, Nested Virtualization, VHAL, Tradefed CTS/VTS",
-          purpose: "Scalable cloud digital twins for AAOS compliance testing",
-          overviewP1: "Cuttlefish is Google's configurable virtual Android device. In Horizon SDV, Cuttlefish runs at scale on GKE nested-virtualization nodes, allowing every pull request to boot its own full AAOS IVI and instrument cluster in the cloud.",
-          overviewP2: "Engineers and automated pipelines inject virtual Vehicle HAL (VHAL) signals — speed, gear, HVAC, EV battery — and execute headless CTS and VTS compliance suites in parallel.",
+          repoPath: "workloads/android/pipelines/environment/cf_instance_template/ · workloads/android/pipelines/tests/",
+          keyTools: "Packer, KCC ComputeInstanceTemplate/ComputeInstance, Cuttlefish v1.55.3, Tradefed CTS",
+          purpose: "Ephemeral GCE Cuttlefish VMs for AAOS interactive test & CTS",
+          overviewP1: "In Horizon SDV, Cuttlefish virtual devices run on dedicated Google Compute Engine (GCE) VMs rather than inside Kubernetes pods. First, cf_instance_template uses Packer to bake Cuttlefish v1.55.3 and pre-staged Android CTS suites into x86_64 and ARM64 GCE disk images, published via KCC ComputeInstanceTemplate.",
+          overviewP2: "Then cvd-launcher-on-gce and cts-execution-on-gce spin up ephemeral GCE VMs (via KCC ComputeInstance in Argo or GCE Cloud plugin in Jenkins), boot AAOS images, run Tradefed CTS suites, and optionally keep VMs alive via MTK Connect.",
           nodes: [
-            { id: "img", kind: "db", x: 135, y: 205, label: "AAOS Image", sub: "GCS Artifact" },
-            { id: "cvd", kind: "cockpit", x: 390, y: 205, label: "Cuttlefish CVD", sub: "Nested Virt GKE" },
-            { id: "vhal", kind: "bus", x: 645, y: 120, label: "Virtual VHAL", sub: "Sensors & CAN" },
-            { id: "cts", kind: "server", x: 645, y: 290, label: "Tradefed CTS/VTS", sub: "Headless Suites" }
+            { id: "img", kind: "db", x: 135, y: 205, label: "Packer + KCC Template", sub: "cuttlefish-vm-v1553" },
+            { id: "cvd", kind: "cockpit", x: 390, y: 205, label: "Ephemeral GCE VM", sub: "KCC ComputeInstance" },
+            { id: "vhal", kind: "bus", x: 645, y: 120, label: "cvd create + MTK", sub: "Multi-CVD + KeepAlive" },
+            { id: "cts", kind: "server", x: 645, y: 290, label: "Tradefed CTS", sub: "cts-system-virtual" }
           ],
           edges: [
             { from: "img", to: "cvd" },
@@ -2279,56 +2297,59 @@ npx vercel --prod</div>
           ],
           steps: [
             {
-              title: "CLOUD-HOSTED AAOS VIRTUAL DEVICES",
-              sub: "Boot full AAOS IVI & AOSP images on demand",
-              from: "img", to: "cvd", type: "infra", time: "0.00s", metric: "Boot < 45s",
-              pill: "CVD CREATE", badge: "AAOS IVI", comp: "Cuttlefish",
-              info: "Download AAOS build & launch Cuttlefish virtual device",
-              desc: "CI downloads the freshly built AAOS image from GCS and boots a Cuttlefish Virtual Device (CVD) with full automotive infotainment and instrument cluster displays.",
+              title: "PACKER & KCC INSTANCE TEMPLATES",
+              sub: "Bake Cuttlefish v1.55.3 + CTS into x86_64/ARM64 GCE templates",
+              from: "img", to: "cvd", type: "infra", time: "0.00s", metric: "v1.55.3",
+              pill: "PACKER KCC", badge: "TEMPLATE", comp: "cf_instance_template",
+              info: "Bake GCE image with Cuttlefish host tools & /opt/android-cts_<ver>",
+              desc: "The cf-instance-template pipeline runs Packer (cuttlefish.pkr.hcl) to install Cuttlefish v1.55.3 host packages and pre-stage Android 14/15/16 CTS suites under /opt/android-cts_<ver>, then publishes a KCC ComputeInstanceTemplate CR (e.g. cuttlefish-vm-v1553, cuttlefish-vm-v1553-arm64).",
               code: [
-                "cvd create --system_image_dir=/artifacts/aaos \\",
-                "  --display0=width=1920,height=1080,dpi=160"
+                "# Inspect baked Cuttlefish GCE templates:",
+                "kubectl get computeinstancetemplates.compute.cnrm.cloud.google.com -n workflows",
+                "# Default labels: cuttlefish-vm-v1553 / cuttlefish-vm-v1553-arm64"
               ],
-              tool: "Cuttlefish CVD", layer: "L6 Virtual Test", impact: "Infinite virtual head units"
+              tool: "Packer + KCC", layer: "L6 Virtual Test", impact: "Reproducible KVM-ready VM images"
             },
             {
-              title: "NESTED VIRTUALIZATION ON GKE",
-              sub: "Hardware-accelerated KVM inside cloud runners",
-              from: "cvd", to: "vhal", type: "infra", time: "0.60s", metric: "KVM Accel",
-              pill: "NESTED KVM", badge: "NESTED VIRT", comp: "GKE / KVM",
-              info: "Run near-native ARM64/x86_64 virtualization on GKE",
-              desc: "Dedicated GKE node pools expose /dev/kvm via nested virtualization so Cuttlefish instances run at near-native speed with GPU-accelerated rendering.",
+              title: "EPHEMERAL GCE TEST VM BOOT",
+              sub: "Argo KCC ComputeInstance + GCS staging (or Jenkins GCE agent)",
+              from: "img", to: "cvd", type: "infra", time: "0.60s", metric: "Path B KCC",
+              pill: "GCE VM", badge: "EPHEMERAL", comp: "cvd_argo_gce",
+              info: "Boot ephemeral GCE VM from template & pull AAOS build from GCS",
+              desc: "Argo workflows cvd-launcher-on-gce and cts-execution-on-gce create an ephemeral KCC ComputeInstance (no pod SSH needed; scripts & status pass via GCS), while Jenkins uses the GCE Cloud plugin. The VM downloads cvd-host_package.tar.gz and *img*.zip from GCS.",
               code: [
-                "nodeSelector: { cloud.google.com/nested-virt: \"true\" }",
-                "acceleration: \"KVM + SwiftShader / VirtIO-GPU\""
+                "# Inputs downloaded on the GCE VM from GCS:",
+                "cvd-host_package.tar.gz + aosp_cf_x86_64_auto-img*.zip",
+                "# Live logs streamed via serial console / Cloud Logging REST"
               ],
-              tool: "GKE Nested Virt", layer: "L6 Virtual Test", impact: "Fast, reliable cloud emulation"
+              tool: "KCC ComputeInstance", layer: "L6 Virtual Test", impact: "Clean dedicated VM per test run"
             },
             {
-              title: "VIRTUAL VHAL & SENSOR INJECTION",
-              sub: "Simulate vehicle speed, gear, HVAC & EV telemetry",
-              from: "vhal", to: "cvd", type: "test", time: "1.20s", metric: "VHAL API",
-              pill: "VHAL INJECT", badge: "SENSORS", comp: "Vehicle HAL",
-              info: "Inject synthetic vehicle properties into AAOS CarService",
-              desc: "Automated tests inject real-time Vehicle HAL properties (PERF_VEHICLE_SPEED, GEAR_SELECTION, HVAC_TEMPERATURE_SET) to verify cockpit UI and driver-distraction rules without a physical car.",
+              title: "CVD LAUNCH & MTK KEEP-ALIVE",
+              sub: "Run /usr/bin/cvd create & expose via MTK Connect",
+              from: "cvd", to: "vhal", type: "test", time: "1.20s", metric: "Multi-CVD",
+              pill: "CVD CREATE", badge: "AAOS BOOT", comp: "Cuttlefish CVD",
+              info: "Launch N Cuttlefish virtual devices & keep alive for debugging",
+              desc: "The VM unpacks the AAOS archives and launches Cuttlefish virtual devices with /usr/bin/cvd create (--num_instances, --cpus, --memory_mb, --gpu_mode guest_swiftshader). Setting keepAliveTime > 0 registers the devices in MTK Connect for live browser UI and ADB testing.",
               code: [
-                "adb shell dumpsys android.hardware.automotive.vehicle.IVehicle/default \\",
-                "  --set 291504647 0 65.0  # Simulate 65 km/h speed"
+                "/usr/bin/cvd create --noresume -config=auto \\",
+                "  --num_instances=\"${NUM_INSTANCES}\" --cpus=\"${VM_CPUS}\" \\",
+                "  --memory_mb=\"${VM_MEMORY_MB}\" --gpu_mode guest_swiftshader"
               ],
-              tool: "Virtual VHAL", layer: "L6 Virtual Test", impact: "Repeatable vehicle state tests"
+              tool: "Cuttlefish CVD", layer: "L6 Virtual Test", impact: "Multi-instance AAOS testing in cloud"
             },
             {
-              title: "AUTOMATED HEADLESS CTS / VTS",
-              sub: "Parallel Android compliance gating on every CL",
-              from: "cvd", to: "cts", type: "test", time: "1.85s", metric: "CTS Pass",
-              pill: "CTS / VTS", badge: "COMPLIANCE", comp: "Tradefed",
-              info: "Execute CtsCarTestCases & VTS suites across parallel CVDs",
-              desc: "Tradefed connects over ADB to run Android Compatibility Test Suite (CTS) and Vendor Test Suite (VTS) in parallel across multiple Cuttlefish instances, publishing XML reports to CI.",
+              title: "HEADLESS TRADEFED CTS EXECUTION",
+              sub: "Shard cts-system-virtual (or custom CTS) across CVDs",
+              from: "cvd", to: "cts", type: "test", time: "1.85s", metric: "CTS Report",
+              pill: "TRADEFED", badge: "COMPLIANCE", comp: "cts_execution",
+              info: "Run Tradefed CTS suites & archive XML/HTML + kernel.log to GCS",
+              desc: "cts_execution symlinks /opt/android-cts to the baked suite (or downloads a custom android-cts.zip built by AAOS Builder), shards Tradefed tests (default cts-system-virtual for Android 15/16) across the running CVDs, and uploads XML/HTML reports plus guest kernel.log/launcher.log to GCS.",
               code: [
-                "cts-tradefed run commandAndExit cts \\",
-                "  --module CtsCarTestCases --serial 127.0.0.1:6520"
+                "CTS_TESTPLAN: \"cts-system-virtual\"  # A15/A16 default (A14: cts-virtual-device-stable)",
+                "# Publishes android-cts-results/ + android-cts-results-html/ + cuttlefish*.zip"
               ],
-              tool: "Tradefed CTS/VTS", layer: "L6 Virtual Test", impact: "Continuous Android certification"
+              tool: "Tradefed CTS", layer: "L6 Virtual Test", impact: "Continuous Android compliance gating"
             }
           ]
         },
@@ -2339,16 +2360,16 @@ npx vercel --prod</div>
           title: "Device Farm & Streaming",
           cat: "TEST & AI",
           layers: [6],
-          repoPath: "third_party/accenture/mtk-connect/",
-          keyTools: "MTK Connect v1.13.0, WebRTC, WAMP Router, Remote ADB",
-          purpose: "Unified virtual Cuttlefish + physical HIL device farm",
-          overviewP1: "Accenture's MTK Connect (v1.13.0) bridges cloud CI/CD with both virtual Cuttlefish devices and physical Hardware-in-the-Loop (HIL) automotive benches. Its microservices architecture includes router, authenticator, wamprouter, devices, and portal.",
-          overviewP2: "Engineers reserve devices from a single web UI, interact with live automotive displays over low-latency WebRTC streaming, and attach remote ADB sessions directly from their Cloud Workstation.",
+          repoPath: "gitops/apps/mtk-connect/ · third_party/accenture/mtk-connect/ · workloads/common/mtk-connect/",
+          keyTools: "MTK Connect v1.13.0, MongoDB 8.2, SAML SSO, WebRTC, WAMP, mtkc CLI exec",
+          purpose: "Unified virtual (Cuttlefish/OpenBSW/Remotive) & physical HIL device farm",
+          overviewP1: "Accenture's MTK Connect (v1.13.0) is deployed on GKE via gitops/apps/mtk-connect/ with MongoDB (8.2.12-noble) and Keycloak SAML SSO (keycloak-post-mtk-connect). It deploys seven container images: router, authenticator, wamprouter, devices, portal, docs, and installers.",
+          overviewP2: "CI pipelines register ephemeral Cuttlefish VMs, OpenBSW POSIX hosts, RemotiveTopology simulations, or physical lab boards into testbenches — giving engineers browser-based WebRTC screen/touch control, WAMP ADB/HOST terminals, raw TCP tunnels, and v1.13.0 exec streaming.",
           nodes: [
-            { id: "portal", kind: "laptop", x: 135, y: 205, label: "MTK Portal", sub: "v1.13.0 Web UI" },
-            { id: "core", kind: "cloud", x: 390, y: 205, label: "MTK Core", sub: "Router / Auth / WAMP" },
-            { id: "virt", kind: "cockpit", x: 660, y: 115, label: "Cuttlefish Pool", sub: "Virtual AAOS" },
-            { id: "hil", kind: "rack", x: 660, y: 295, label: "Physical HIL", sub: "OEM SoC Bench" }
+            { id: "portal", kind: "laptop", x: 135, y: 205, label: "MTK Portal", sub: "v1.13.0 + SAML SSO" },
+            { id: "core", kind: "cloud", x: 390, y: 205, label: "MTK Core (7 Services)", sub: "Router/WAMP/MongoDB" },
+            { id: "virt", kind: "cockpit", x: 660, y: 115, label: "Virtual Testbenches", sub: "Cuttlefish / Remotive" },
+            { id: "hil", kind: "rack", x: 660, y: 295, label: "Physical & POSIX", sub: "HIL / OpenBSW Hosts" }
           ],
           edges: [
             { from: "portal", to: "core" },
@@ -2358,136 +2379,143 @@ npx vercel --prod</div>
           steps: [
             {
               title: "MTK CONNECT V1.13.0 STACK",
-              sub: "Router, authenticator, wamprouter, devices & portal",
+              sub: "7 server components + MongoDB 8.2 + Keycloak SAML SSO",
               from: "portal", to: "core", type: "infra", time: "0.00s", metric: "v1.13.0",
-              pill: "MTK STACK", badge: "5 SERVICES", comp: "MTK Connect",
-              info: "Deploy MTK microservices on GKE with Keycloak SSO",
-              desc: "Deployed via GitOps from third_party/accenture/mtk-connect/, MTK Connect runs five coordinated services — router, authenticator, wamprouter, devices, and portal — protected by Keycloak SSO.",
+              pill: "MTK STACK", badge: "7 SERVICES", comp: "MTK Connect",
+              info: "Deploy MTK Connect chart & rotate API keys via post jobs",
+              desc: "Argo CD deploys gitops/apps/mtk-connect/ (router, authenticator, wamprouter, devices, portal, docs, installers) backed by MongoDB 8.2.12-noble. Post-jobs keycloak-post-mtk-connect (SAML), mtk-connect-post, and mtk-connect-post-key provision SSO and workflow-mtk-connect-apikey.",
               code: [
-                "mtk_connect_v1_13_0:",
-                "  services: [\"router\", \"authenticator\", \"wamprouter\", \"devices\", \"portal\"]"
+                "mtk_connect_v1_13_0:  # gitops/apps/mtk-connect/values.yaml",
+                "  services: [\"router\", \"authenticator\", \"wamprouter\", \"devices\", \"portal\", \"docs\", \"installers\"]",
+                "  auth: \"Keycloak SAML\"  |  db: \"mongo:8.2.12-noble\""
               ],
-              tool: "MTK Connect v1.13.0", layer: "L6 Virtual Test", impact: "Enterprise device farm management"
+              tool: "MTK Connect v1.13.0", layer: "L6 Virtual Test", impact: "Enterprise-managed device farm"
             },
             {
-              title: "VIRTUAL & PHYSICAL HIL REGISTRATION",
-              sub: "Unified pool for Cuttlefish VMs & real ECU benches",
-              from: "core", to: "hil", type: "infra", time: "0.60s", metric: "Hybrid Farm",
-              pill: "REGISTER", badge: "VIRTUAL + HIL", comp: "Device Pool",
-              info: "Register cloud Cuttlefish & remote lab SoC benches",
-              desc: "Both cloud-hosted Cuttlefish virtual devices and physical automotive head units in OEM labs register into the same MTK Connect inventory, enabling seamless promotion from virtual to HIL testing.",
+              title: "TESTBENCH REGISTRATION & EXEC",
+              sub: "create-testbench.js registers virtual & physical targets + v1.13 exec",
+              from: "core", to: "hil", type: "infra", time: "0.60s", metric: "Virtual + HIL",
+              pill: "TESTBENCH", badge: "EXEC + ADB", comp: "create-testbench.js",
+              info: "Register Cuttlefish, Remotive, OpenBSW & lab devices dynamically",
+              desc: "Pipeline scripts (workloads/common/mtk-connect/create-testbench.js) create private or public testbenches using the cluster API key. In v1.13.0, Cuttlefish ADB devices expose the new exec interface for real-time stdout/stderr/stdin via mtkc CLI and MCP.",
               code: [
-                "device_pools:",
-                "  - \"cuttlefish-aaos-15\" (cloud virtual)",
-                "  - \"oem-soc-bench-04\" (physical HIL via mTLS bridge)"
+                "# v1.13.0 ADB device config in create-testbench.js:",
+                "interfaces: [\"adb\", \"exec\", \"tunnel\"]",
+                "supports: [\"mtkc exec\", \"exec_command MCP tool\", \"physical HIL agents\"]"
               ],
-              tool: "MTK Device Registry", layer: "L6 Virtual Test", impact: "Maximizes physical bench utilization"
+              tool: "MTK Testbench + exec", layer: "L6 Virtual Test", impact: "Unified virtual & physical inventory"
             },
             {
-              title: "WEBRTC BROWSER STREAMING",
-              sub: "Low-latency interactive touchscreen & audio in browser",
-              from: "virt", to: "portal", type: "test", time: "1.20s", metric: "WebRTC 60fps",
-              pill: "WEBRTC", badge: "LIVE STREAM", comp: "MTK Portal",
-              info: "Stream live IVI screen & touch input over WebRTC",
-              desc: "Developers click any reserved virtual or physical device in the MTK Connect portal to stream its live cockpit display at 60fps over WebRTC with full touch, rotary, and audio interaction.",
+              title: "WEBRTC SCREEN & TOUCH STREAMING",
+              sub: "Interactive AAOS cockpit display & audio in browser",
+              from: "virt", to: "portal", type: "test", time: "1.20s", metric: "WebRTC",
+              pill: "WEBRTC", badge: "LIVE SCREEN", comp: "MTK Portal",
+              info: "Interact with remote AAOS IVI displays directly in the browser",
+              desc: "From https://<horizon-domain>/mtk-connect, engineers open any active Cuttlefish or Remotive Android device to stream live AAOS video and send touch events over WebRTC — with zero local Android emulator setup.",
               code: [
-                "streaming_protocol: \"WebRTC (low-latency video + touch)\"",
-                "browser_access: \"Zero local plugins required\""
+                "url: \"https://<horizon-domain>/mtk-connect\"",
+                "stream: \"WebRTC live AAOS display + multi-touch input\""
               ],
-              tool: "WebRTC Streaming", layer: "L6 Virtual Test", impact: "Remote global bench debugging"
+              tool: "WebRTC Streaming", layer: "L6 Virtual Test", impact: "Instant visual & UI verification"
             },
             {
-              title: "REMOTE ADB & DEBUGGING",
-              sub: "Attach adb & logcat directly from Cloud Workstations",
-              from: "core", to: "virt", type: "test", time: "1.85s", metric: "Remote ADB",
-              pill: "REMOTE ADB", badge: "DEBUGGING", comp: "MTK / ADB",
-              info: "Tunnel ADB commands to reserved virtual or physical target",
-              desc: "MTK Connect brokers secure remote ADB connections so engineers can run adb logcat, install APKs, and step through Android Studio debuggers against remote lab hardware.",
+              title: "WAMP TERMINALS & TCP TUNNELS",
+              sub: "Browser ADB/HOST shells + raw TCP tunnels (port 8555 / 57123)",
+              from: "core", to: "virt", type: "test", time: "1.85s", metric: "ADB + Tunnel",
+              pill: "WAMP/TUNNEL", badge: "REMOTE SHELL", comp: "WAMP & Tunnel",
+              info: "Run adb logcat in browser terminals or tunnel local ports",
+              desc: "MTK Connect exposes browser-based WAMP terminals for both ADB and VM HOST shells, plus raw TCP tunnels (default MTK_CONNECT_TUNNEL_PORT=8555 for ADB tunneling, and ports 57123/50051 for RemotiveStudio and RemotiveBroker).",
               code: [
-                "adb connect mtk-connect.horizon.internal:5555",
-                "adb logcat -s CarService:V"
+                "# Available in MTK Connect testbench UI & Tunnel client:",
+                "- ADB Terminal (in-browser adb shell / logcat)",
+                "- HOST Terminal (VM shell for OpenBSW / Cuttlefish / Remotive)",
+                "- Raw TCP Tunnels (ADB port 8555, RemotiveStudio 57123, Broker 50051)"
               ],
-              tool: "Remote ADB Bridge", layer: "L6 Virtual Test", impact: "Local-like debugging on remote HIL"
+              tool: "WAMP + MTK Tunnel", layer: "L6 Virtual Test", impact: "Local-like debugging from anywhere"
             }
           ]
         },
 
         {
           id: "remotive",
-          code: "REMOTIVE",
-          title: "Rest of SDV (Vehicle as Code)",
+          code: "REST OF SDV",
+          title: "RemotiveTopology & OpenBSW",
           cat: "TEST & AI",
           layers: [6],
-          repoPath: "workloads/openbsw/ · third_party/remotivelabs/",
-          keyTools: "RemotiveTopology, RemotiveStudio, RemotiveCar, Eclipse OpenBSW",
-          purpose: "Virtualized E/E architecture & non-Android ECU testing",
-          overviewP1: "A modern Software-Defined Vehicle is far more than an Android infotainment screen. Horizon SDV's 'Rest of SDV' stream integrates RemotiveLabs to run virtualized E/E architectures as code alongside Eclipse OpenBSW embedded controllers.",
-          overviewP2: "RemotiveTopology connects non-Android compute nodes and virtual ECUs over simulated CAN and Ethernet buses, while RemotiveStudio plots live signals and RemotiveCar enables full-vehicle system-of-systems testing.",
+          repoPath: "gitops/modules/remotive-topology/ · workloads/remotive/ · workloads/openbsw/",
+          keyTools: "RemotiveTopology, RemotiveStudio, Eclipse OpenBSW (C++/Rust), FreeRTOS, ThreadX, vcan0",
+          purpose: "Rest of SDV: virtual E/E simulations & embedded ECU CI",
+          overviewP1: "Horizon SDV's 'Rest of SDV' stream covers everything outside Android: (1) the remotive-topology module runs RemotiveTopology vehicle system-of-systems simulations on ephemeral GCE VMs (Packer -> KCC ComputeInstanceTemplate -> ComputeInstance), exposing RemotiveStudio and Android ADB nodes through MTK Connect.",
+          overviewP2: "(2) Eclipse OpenBSW (workloads/openbsw/) provides Jenkins CI pipelines (BSW Builder & POSIX Target Test) to build C++ and Rust embedded software for POSIX (FreeRTOS, ThreadX, Rust) and NXP S32K148 targets, run unit tests/pytest, and debug over virtual CAN (vcan0) via MTK Connect.",
           nodes: [
-            { id: "topo", kind: "bus", x: 140, y: 205, label: "RemotiveTopology", sub: "E/E as Code" },
-            { id: "bsw", kind: "server", x: 390, y: 115, label: "Eclipse OpenBSW", sub: "C++ Embedded vECU" },
-            { id: "studio", kind: "cockpit", x: 645, y: 205, label: "RemotiveStudio", sub: "CAN / Eth Plots" },
-            { id: "car", kind: "cloud", x: 855, y: 205, label: "RemotiveCar", sub: "System-of-Systems" }
+            { id: "topo", kind: "bus", x: 140, y: 205, label: "RemotiveTopology", sub: "Packer + KCC GCE" },
+            { id: "studio", kind: "cockpit", x: 390, y: 115, label: "RemotiveStudio + MTK", sub: "Port 57123 + ADB" },
+            { id: "bsw", kind: "server", x: 645, y: 205, label: "Eclipse OpenBSW", sub: "C++ / Rust BSW" },
+            { id: "posix", kind: "cloud", x: 855, y: 205, label: "POSIX / S32K148", sub: "vcan0 + pyTest" }
           ],
           edges: [
-            { from: "topo", to: "bsw" },
-            { from: "bsw", to: "studio" },
             { from: "topo", to: "studio" },
-            { from: "studio", to: "car" }
+            { from: "studio", to: "bsw" },
+            { from: "bsw", to: "posix" }
           ],
           steps: [
             {
-              title: "REMOTIVETOPOLOGY (E/E AS CODE)",
-              sub: "Define virtual vehicle buses & ECUs declaratively",
-              from: "topo", to: "bsw", type: "infra", time: "0.00s", metric: "E/E YAML",
-              pill: "TOPOLOGY", badge: "VEHICLE CODE", comp: "RemotiveTopology",
-              info: "Boot virtualized CAN, LIN & SOME/IP vehicle topology",
-              desc: "RemotiveTopology lets engineers define the vehicle's E/E network — ECUs, gateways, CAN frames, and Automotive Ethernet — as version-controlled code that boots in seconds in CI.",
+              title: "REMOTIVE PACKER & KCC TEMPLATE",
+              sub: "remotive-builder-image -> remotive-instance-template",
+              from: "topo", to: "studio", type: "infra", time: "0.00s", metric: "Packer KCC",
+              pill: "REMOTIVE VM", badge: "KCC TEMPLATE", comp: "remotive-topology",
+              info: "Bake Docker CE, remotivebusd & remotivelabs-cli into GCE template",
+              desc: "Following the same Packer -> KCC ComputeInstanceTemplate pattern as Cuttlefish, remotive-instance-template bakes Docker CE, remotivebusd, and remotivelabs-cli, storing templates in the module's <prefix>remotive-kcc namespace.",
               code: [
-                "topology: \"sdv-zone-architecture.yaml\"",
-                "buses: [\"CAN-FD-Body\", \"CAN-Powertrain\", \"SOME/IP-Eth\"]"
+                "# Workflow order in remotive-topology module:",
+                "1: remotive-builder-image",
+                "2: remotive-instance-template  # -> <prefix>remotive-kcc",
+                "3: remotive-launcher           # -> ephemeral GCE VM"
               ],
-              tool: "RemotiveTopology", layer: "L6 Virtual Test", impact: "Reproducible virtual E/E labs"
+              tool: "remotive-topology module", layer: "L6 Virtual Test", impact: "Cleanly isolated virtual E/E templates"
             },
             {
-              title: "NON-ANDROID & ECLIPSE OPENBSW",
-              sub: "Connect C++ embedded controllers to the virtual bus",
-              from: "bsw", to: "studio", type: "build", time: "0.60s", metric: "OpenBSW C++",
-              pill: "OPENBSW", badge: "EMBEDDED ECU", comp: "Eclipse OpenBSW",
-              info: "Run containerized Eclipse OpenBSW virtual ECU nodes",
-              desc: "Containerized Eclipse OpenBSW C++ Basic Software nodes compile in CI and attach directly to RemotiveTopology, exchanging real-time signals with AAOS Cuttlefish.",
+              title: "REMOTIVETOPOLOGY LAUNCHER & STUDIO",
+              sub: "Unpack topologyDownloadUrl & stream Studio (:57123) via MTK",
+              from: "topo", to: "studio", type: "test", time: "0.60s", metric: "Port 57123",
+              pill: "STUDIO/ADB", badge: "SYS-OF-SYS", comp: "remotive-launcher",
+              info: "Boot topology tarball on GCE & expose RemotiveStudio + ADB in MTK",
+              desc: "remotive-launcher boots an ephemeral GCE VM, unpacks the user's topology tarball (topologyDownloadUrl + <topologyName>.launcher.yaml), runs remotive topology build, and exposes RemotiveStudio (:57123), forward_ports (e.g. RemotiveBroker :50051), and streamed adb_devices (Cuttlefish) via MTK Connect.",
               code: [
-                "workload: \"workloads/openbsw/\"",
-                "compiler: \"CMake + Ninja (POSIX vECU & ARM Cortex-R)\""
+                "# <topologyName>.launcher.yaml descriptor:",
+                "topology_instances: [\"instances/main.instance.yaml\"]",
+                "forward_ports: [{ name: \"RemotiveBroker\", port: 50051 }]",
+                "adb_devices:   [{ name: \"IHU\", port: 6520 }]"
               ],
-              tool: "Eclipse OpenBSW", layer: "L6 Virtual Test", impact: "Unifies embedded & IVI teams"
+              tool: "RemotiveTopology + Studio", layer: "L6 Virtual Test", impact: "Multi-ECU + AAOS system-of-systems"
             },
             {
-              title: "LIVE CAN / ETHERNET SIGNAL PLOTS",
-              sub: "Inspect & inject vehicle signals in RemotiveStudio",
-              from: "topo", to: "studio", type: "test", time: "1.20s", metric: "Live Signals",
-              pill: "CAN / ETH", badge: "SIGNAL PLOT", comp: "RemotiveStudio",
-              info: "Visualize live DBC/ARXML signal traces in browser",
-              desc: "RemotiveStudio streams real-time CAN and Automotive Ethernet signals into interactive browser plots, allowing developers to replay recorded drive cycles and debug bus timing.",
+              title: "ECLIPSE OPENBSW BUILDER (C++ / RUST)",
+              sub: "Build POSIX (FreeRTOS, ThreadX, Rust) & NXP S32K148 targets",
+              from: "studio", to: "bsw", type: "build", time: "1.20s", metric: "C++ & Rust",
+              pill: "BSW BUILDER", badge: "EMBEDDED BSW", comp: "Eclipse OpenBSW",
+              info: "Compile unit tests, doxygen docs & referenceApp ELF binaries",
+              desc: "Jenkins OpenBSW/Builds/BSW Builder compiles Eclipse OpenBSW across POSIX presets (posix-freertos, posix-threadx, posix-rust) and NXP S32K148 (s32k148-*-*, s32k148-rust-gcc), generates doxygen docs and coverage, and publishes posix.tgz to GCS.",
               code: [
-                "remotive_studio:",
-                "  signals: [\"VehicleSpeed\", \"BatterySOC\", \"BrakePressure\"]",
-                "  playback: \"Recorded drive-cycle replay\""
+                "# workloads/openbsw/pipelines/builds/bsw_builder/",
+                "presets: [\"posix-freertos\", \"posix-threadx\", \"posix-rust\", \"s32k148-*\"]",
+                "output:  \"gs://<project>-openbsw/OpenBSW/Builds/BSW_Builder/<N>/posix/posix.tgz\""
               ],
-              tool: "RemotiveStudio", layer: "L6 Virtual Test", impact: "Instant bus observability"
+              tool: "OpenBSW BSW Builder", layer: "L5/L6 Embedded CI", impact: "Automated embedded BSW builds"
             },
             {
-              title: "REMOTIVECAR SYSTEM-OF-SYSTEMS",
-              sub: "End-to-end full-vehicle integration testing",
-              from: "studio", to: "car", type: "test", time: "1.85s", metric: "Full Vehicle",
-              pill: "REMOTIVECAR", badge: "SYS-OF-SYS", comp: "RemotiveCar",
-              info: "Validate AAOS cockpit + OpenBSW ECUs together as one car",
-              desc: "RemotiveCar ties AAOS infotainment, cloud backends, and embedded OpenBSW controllers into a single virtual vehicle so OEMs can run end-to-end feature tests before building a prototype car.",
+              title: "OPENBSW POSIX TEST & VCAN0",
+              sub: "Run app.referenceApp.elf & pytest on virtual CAN/Ethernet",
+              from: "bsw", to: "posix", type: "test", time: "1.85s", metric: "vcan0 + pytest",
+              pill: "POSIX TEST", badge: "VCAN0 + ETH", comp: "OpenBSW POSIX",
+              info: "Test OpenBSW reference app over vcan0/Ethernet via MTK Connect",
+              desc: "OpenBSW/Tests/POSIX unpacks posix.tgz onto an MTK Connect host session (NUM_HOST_INSTANCES), brings up Ethernet and virtual CAN (bring-up-vcan0.sh), runs app.referenceApp.elf, and executes automated pytest suites (pytest --target=posix --app=freertos|threadx|rust).",
               code: [
-                "system_of_systems:",
-                "  nodes: [\"AAOS Cuttlefish\", \"OpenBSW vECU\", \"Cloud Telemetry\"]"
+                "./tools/enet/bring-up-ethernet.sh && ./tools/can/bring-up-vcan0.sh",
+                "./build/posix-rust/executables/referenceApp/application/Release/app.referenceApp.elf",
+                "pytest --target=posix --app=rust"
               ],
-              tool: "RemotiveCar", layer: "L6 Virtual Test", impact: "Full-vehicle CI before hardware"
+              tool: "OpenBSW POSIX + MTK", layer: "L6 Virtual Test", impact: "Hardware-free CAN/Ethernet BSW tests"
             }
           ]
         },
@@ -2495,82 +2523,83 @@ npx vercel --prod</div>
         {
           id: "agentic-ai",
           code: "AGENTIC AI",
-          title: "Gemini, Antigravity & Observability",
+          title: "Antigravity, MCP & Observability",
           cat: "TEST & AI",
           layers: [7],
-          repoPath: "gitops/apps/mcp-gateway/ · observability/",
-          keyTools: "MCP Gateway Registry, Gemini, Antigravity, Grafana, Headlamp",
-          purpose: "Governed read-only AI failure triage & cluster observability",
-          overviewP1: "Horizon SDV Release 5.0.0+ introduces governed Agentic AI directly into the SDV CI/CD loop. The MCP Gateway Registry exposes build logs, commit diffs, and test reports to Gemini and Antigravity triage agents under strict Keycloak RBAC.",
-          overviewP2: "AI agents operate under strict read-only guardrails (no shell execution, no deletions — proposals only), while Grafana, Prometheus, and Headlamp provide real-time cluster and ABFS observability.",
+          repoPath: "workloads/common/agentic-ai/ · gitops/apps/mcp-gateway-registry/ · gitops/templates/grafana.yaml",
+          keyTools: "Antigravity SDK (>=0.1.16), Vertex AI (gemini-3.8-flash), MCP Gateway Registry, Grafana, Headlamp",
+          purpose: "Read-only CI failure triage, IDE MCP gateway & cluster observability",
+          overviewP1: "Horizon SDV Release 5.0+ separates Agentic AI into two clean tracks: (1) Automated CI AI Review powered by the Antigravity SDK (agy >= 0.1.16 on Vertex AI, replacing legacy gemini-cli), which analyzes staged build/CTS/CVD/OpenBSW logs in strict read-only mode.",
+          overviewP2: "(2) Interactive IDE assistance via MCP Gateway Registry (mcp.<domain>) and gerrit-mcp-server, wiring Gemini CLI, Code Assist, ASfP, and Antigravity 2.0/agy safely with Keycloak RBAC — alongside Grafana, Prometheus, and Headlamp observability.",
           nodes: [
-            { id: "ci", kind: "rack", x: 135, y: 205, label: "Failed CI / Test", sub: "Logs & Diffs" },
-            { id: "mcp", kind: "server", x: 385, y: 205, label: "MCP Gateway", sub: "Tool Registry" },
-            { id: "ai", kind: "ai", x: 635, y: 120, label: "Gemini / Antigravity", sub: "Read-Only Agent" },
-            { id: "obs", kind: "cockpit", x: 635, y: 290, label: "Grafana + Headlamp", sub: "SSO Observability" }
+            { id: "ci", kind: "rack", x: 135, y: 205, label: "CI Logs & Results", sub: "AAOS / CTS / CVD / BSW" },
+            { id: "ai", kind: "ai", x: 390, y: 120, label: "Antigravity SDK (agy)", sub: "Vertex AI Read-Only" },
+            { id: "mcp", kind: "server", x: 390, y: 290, label: "MCP Gateway Registry", sub: "gerrit-mcp-server" },
+            { id: "obs", kind: "cockpit", x: 760, y: 205, label: "Grafana + Headlamp", sub: "Prometheus & K8s UI" }
           ],
           edges: [
+            { from: "ci", to: "ai" },
             { from: "ci", to: "mcp" },
-            { from: "mcp", to: "ai" },
-            { from: "ci", to: "obs" }
+            { from: "ai", to: "obs" },
+            { from: "mcp", to: "obs" }
           ],
           steps: [
             {
-              title: "MCP GATEWAY REGISTRY",
-              sub: "Safely expose CI, Git & K8s tools to AI agents",
-              from: "ci", to: "mcp", type: "infra", time: "0.00s", metric: "MCP Policy",
-              pill: "MCP REGISTRY", badge: "GOVERNED", comp: "MCP Gateway",
-              info: "Authorize AI tool calls via Keycloak RBAC & audit logs",
-              desc: "Instead of giving AI raw credentials, the MCP Gateway Registry provides a governed catalog of Model Context Protocol tools (fetch build log, read diff, parse CTS XML) enforced by Keycloak RBAC.",
+              title: "ANTIGRAVITY SDK AI REVIEW (REL 5.0+)",
+              sub: "Default AI_REVIEW_RUNTIME=agy on Vertex AI (gemini-3.8-flash)",
+              from: "ci", to: "ai", type: "test", time: "0.00s", metric: "AGY 0.1.16",
+              pill: "AGY REVIEW", badge: "VERTEX AI", comp: "Antigravity Harness",
+              info: "Auto-classify logs & load domain skills for AAOS, CTS, CVD, OpenBSW",
+              desc: "run_ai_review.sh defaults to AI_REVIEW_RUNTIME=agy (google-antigravity >= 0.1.16 via Vertex AI). The harness picks seed logs (aaos-build.log.tail, bsw-build.log, launcher.log, test-results/) and selects the matching skill under workloads/common/agentic-ai/antigravity/skills/.",
               code: [
-                "mcp_gateway_registry:",
-                "  tools: [\"ci_get_logs\", \"git_read_diff\", \"cts_parse_xml\"]",
-                "  auth: \"Keycloak OIDC + full audit trail\""
+                "# workloads/common/agentic-ai/antigravity/harness.py",
+                "AI_REVIEW_RUNTIME: \"agy\"  # (fallback: gemini-cli)",
+                "skills: [\"aaos_builder\", \"cts_execution\", \"cvd_launcher\", \"openbsw\"]",
+                "default_model: \"gemini-3.8-flash\"  # (Vertex AI)"
               ],
-              tool: "MCP Gateway Registry", layer: "L7 Agentic AI", impact: "Enterprise-safe AI tool access"
-            },
-            {
-              title: "GEMINI & ANTIGRAVITY TRIAGE",
-              sub: "Rel 5.0.0+ automated root-cause failure analysis",
-              from: "mcp", to: "ai", type: "test", time: "0.60s", metric: "Auto-Triage",
-              pill: "GEMINI AI", badge: "ROOT CAUSE", comp: "Gemini / AGY",
-              info: "Correlate compiler errors, SELinux AVC & CL diffs",
-              desc: "When an AAOS or OpenBSW build fails, the Gemini/Antigravity agent retrieves the error trace and recent commit diff via MCP, pinpointing the exact root cause in seconds.",
-              code: [
-                "triage_result:",
-                "  root_cause: \"Missing AIDL v3 permission in Vehicle HAL\"",
-                "  confidence: \"0.96\""
-              ],
-              tool: "Gemini + Antigravity", layer: "L7 Agentic AI", impact: "Slashes debug investigation time"
+              tool: "Antigravity SDK (agy)", layer: "L7 Agentic AI", impact: "Replaces legacy CLI with structured triage"
             },
             {
               title: "STRICT READ-ONLY GUARDRAILS",
-              sub: "No shell execution or deletes — proposals only",
-              from: "ai", to: "mcp", type: "test", time: "1.20s", metric: "Read-Only",
-              pill: "GUARDRAILS", badge: "SAFE MODE", comp: "AI Sandbox",
-              info: "Block destructive actions; output human-reviewed patch diffs",
-              desc: "By design, the triage agent runs in strict read-only mode: it cannot execute arbitrary shell commands, delete resources, or push code. It outputs a reviewable patch proposal for the engineer.",
+              sub: "No shell, edits or subagents — outputs HorizonAnalysis & trace",
+              from: "ai", to: "obs", type: "test", time: "0.60s", metric: "Read-Only",
+              pill: "GUARDRAILS", badge: "SAFE MODE", comp: "AGY Tool Hook",
+              info: "Deny mutations & write agy_analysis_and_proposed_fix.md",
+              desc: "The Antigravity tool hook allows only read-only workspace inspection (list, search, find, view) and denies shell commands, file edits, deletes, and subagents. It outputs structured HorizonAnalysis to gemini-assist/agy_analysis_and_proposed_fix.md, traces/*.json, and Cloud Logging (sdlc-agent-runtime).",
               code: [
-                "guardrails:",
-                "  shell_exec: false",
-                "  repo_write: false",
-                "  output: \"Human-reviewed patch proposal\""
+                "allowed_tools: [\"list_dir\", \"search\", \"find_file\", \"view_file\"]",
+                "denied_tools:  [\"shell_exec\", \"edit_file\", \"delete\", \"subagent\"]",
+                "outputs: [\"gemini-assist/agy_analysis_and_proposed_fix.md\", \"traces/*.json\"]"
               ],
-              tool: "Read-Only AI Sandbox", layer: "L7 Agentic AI", impact: "Zero risk of autonomous breakage"
+              tool: "Read-Only AGY Harness", layer: "L7 Agentic AI", impact: "Zero risk of autonomous repo mutation"
             },
             {
-              title: "GRAFANA, HEADLAMP & KEYCLOAK SSO",
-              sub: "Unified cluster, ABFS & CI observability",
-              from: "ci", to: "obs", type: "infra", time: "1.85s", metric: "Live Metrics",
-              pill: "OBSERVE", badge: "SSO DASH", comp: "Grafana / Headlamp",
-              info: "Monitor ABFS cache hits, build P95 & K8s pods via SSO",
-              desc: "Grafana + Prometheus track ABFS cache hit ratios, build durations, and GKE autoscaling costs, while Headlamp provides a Keycloak-authenticated Kubernetes UI for live pod inspection.",
+              title: "MCP GATEWAY & GERRIT MCP SERVER",
+              sub: "Keycloak-governed MCP access for IDE & CLI agents",
+              from: "ci", to: "mcp", type: "infra", time: "1.20s", metric: "Keycloak RBAC",
+              pill: "MCP REGISTRY", badge: "GERRIT MCP", comp: "MCP Gateway",
+              info: "Bridge Cloud Workstation IDEs & agy to Gerrit via Keycloak JWT",
+              desc: "MCP Gateway Registry (https://mcp.<domain>) hosts gerrit-mcp-server with Keycloak RBAC (administrators / viewers). Inside Cloud Workstations, gemini-mcp-agent (for Gemini CLI, Code OSS, Android Studio/ASfP) and antigravity-mcp-agent (for Antigravity 2.0 / agy CLI) inject fresh JWTs via mcp-client-bridge.",
               code: [
-                "observability_stack:",
-                "  grafana: \"ABFS hit %, CI P95 build time, GKE FinOps\"",
-                "  headlamp: \"Keycloak-scoped Kubernetes web dashboard\""
+                "# Setup inside Cloud Workstation (docs/guides/mcp_setup.md):",
+                "gemini-mcp-agent       # Configures ~/.gemini/settings.json & ASfP mcp.json",
+                "antigravity-mcp-agent  # Configures ~/.gemini/config/mcp_config.json for agy"
               ],
-              tool: "Grafana + Headlamp", layer: "L7 Agentic AI", impact: "Full operational visibility"
+              tool: "MCP Gateway Registry", layer: "L7 Agentic AI", impact: "Secure enterprise MCP for developers"
+            },
+            {
+              title: "GRAFANA, PROMETHEUS & HEADLAMP",
+              sub: "Keycloak-authenticated cluster & node metrics dashboards",
+              from: "mcp", to: "obs", type: "infra", time: "1.85s", metric: "SSO Dashboards",
+              pill: "OBSERVE", badge: "SSO DASH", comp: "Grafana / Headlamp",
+              info: "Monitor K8s pods, nodes & throttling via Grafana & Headlamp",
+              desc: "monitoring-tools deploys Prometheus, kube-state-metrics, and node-exporter feeding Grafana (/grafana with Keycloak OAuth). Headlamp (/headlamp) uses OAuth2 Proxy and headlamp-token-injector for Keycloak-authenticated Kubernetes cluster inspection.",
+              code: [
+                "observability_urls:",
+                "  grafana:  \"https://<horizon-domain>/grafana   (Prometheus + K8s dashboards)\"",
+                "  headlamp: \"https://<horizon-domain>/headlamp/ (OAuth2 Proxy + token-injector)\""
+              ],
+              tool: "Grafana + Prometheus + Headlamp", layer: "L7 Observability", impact: "Full GKE operational visibility"
             }
           ]
         }
